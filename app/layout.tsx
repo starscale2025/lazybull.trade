@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { KillSwitchSentinel } from "@/components/safety/KillSwitch";
 import { Fraunces, JetBrains_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
@@ -169,6 +170,7 @@ export default function RootLayout({
             one covers the wait before it. Debounced, so fast hops draw nothing. */}
         <RouteLoader />
         </MotionProvider>
+        <Analytics />
       </body>
     </html>
   );
