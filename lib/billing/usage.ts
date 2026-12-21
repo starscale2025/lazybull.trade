@@ -134,6 +134,31 @@ export async function consumeDaily(
   }
 }
 
+/**
+ * Give back one use that consumeDaily counted, for a request that delivered
+ * nothing (the model was down, no model is configured, or the client left
+ * before the first word). Never below zero and never throws: a missed refund
+ * costs the user one use, not an error.
+ */
+export async function refundDaily(kind: string, key: string, now: number = Date.now()): Promise<void> {
+  const k = usageKey(kind, key, now);
+  try {
+    if (kvEnabled()) {
+      try {
+        const n = Number(await kvCommand(["DECR", k]));
+        if (Number.isFinite(n) && n >= 0) return;
+        // No KV tally to give back, so consumeDaily counted in Mongo: undo the DECR and refund there.
+        await kvCommand(["DEL", k]);
+      } catch {
+        /* fall through to Mongo, the same order consumeDaily uses */
+      }
+    }
+    await (await coll()).updateOne({ _id: k, count: { $gt: 0 } }, { $inc: { count: -1 } });
+  } catch {
+    /* a refund is best-effort */
+  }
+}
+
 /** Read today's tally without counting — for /api/billing/me and /account. */
 export async function peekDaily(
   kind: string,
