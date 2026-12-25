@@ -28,6 +28,7 @@ const GROUPS: { title: string; links: Dest[] }[] = [
     title: "Go deeper",
     links: [
       { href: "/trade/chain", l: "Visual chain", d: "the option chain, drawn" },
+      fromDir("/studio"),
       { href: "/learn/bots", l: "All 27 bots", d: "each model's math, where it worked, where it broke" },
       { href: "/learn/broken-vwap", l: "Anatomy of a broken VWAP", d: "we shipped it wrong: the autopsy" },
       { href: "/practice/contest", l: "Weekly set", d: "this week's timed problems" },

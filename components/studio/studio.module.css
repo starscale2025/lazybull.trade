@@ -1,0 +1,250 @@
+/* /studio, the page that gets LazyBull Studio onto a Mac. Type, buttons and
+   colours are the deck's (globals.css, THE DECK SKIN); here is only what this
+   page has and no other: the light of twenty thousand coins, the app's
+   pictures, and the field at the end of it. */
+
+/* ── the dark rooms ────────────────────────────────────────────────────────
+   Light is drawn on ink and the app is dark, so these stay dark in the light
+   theme too. `.deck` turns its tokens over on <main>; here they are set back. */
+.night {
+  --bg: #050505;
+  --border: #1f1f1f;
+  --border-soft: #171717;
+  --fg: #f5f5f0;
+  --fg-dim: #bdbcb3;
+  --fg-faint: #8a8a82;
+  --brand: #00ff87;
+  --brand-ink: #00ff87;
+  --brand-hi: #5cffaf;
+  --deck-sunk: #0a0a0a;
+  --deck-pane: #0d0d0d;
+  --deck-raised: #141414;
+  --deck-hover: #1a1a19;
+  --deck-rule: #2a2a27;
+  --deck-rule-hi: #3a3a36;
+  --deck-quiet: #6b6b64;
+  --deck-amber-tint: #201a0c;
+  --deck-amber-line: #584209;
+  --deck-amber-text: #ffe3a6;
+  --deck-press-glow: 0 10px 28px -12px rgba(0, 255, 135, 0.6);
+  background: #050505;
+  color: var(--fg);
+}
+
+/* ── the hero ──────────────────────────────────────────────────────────────
+   The light takes its place from two marks in the page: `.ground` is the line
+   every account starts on, `.sky` the highest one may climb, right above the
+   first coin. So the words may grow or wrap, and the light moves with them. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: clamp(3rem, 6vw, 4.5rem);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.say {
+  padding-top: clamp(2.5rem, 5.5vw, 3.75rem);
+}
+.say h1 span {
+  display: block;
+}
+.lede {
+  margin-top: 1.25rem;
+  max-width: 33rem;
+  text-wrap: pretty;
+}
+.sky,
+.ground {
+  display: block;
+  height: 1px;
+}
+.sky {
+  margin-top: 6.5rem;
+}
+.ground {
+  position: relative;
+  z-index: -1;
+  margin-top: 12.5rem;
+}
+/* Without a script: the same coins as a picture, its starting line on this one. */
+.ground img {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: auto;
+  transform: translateY(-66%);
+}
+/* What the light is, once it has passed. */
+.what {
+  margin-top: 7.5rem;
+}
+.what p:first-child {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fg-dim);
+  text-wrap: pretty;
+}
+.what b {
+  font-weight: 500;
+  color: var(--fg);
+}
+@media (min-width: 1024px) {
+  .sky {
+    position: absolute;
+    top: 8.25rem;
+    margin: 0 0 0 4.25rem;
+  }
+  .ground {
+    margin-top: 5rem;
+  }
+  .what {
+    margin: 10.5rem 0 0 auto;
+    max-width: 27rem;
+  }
+}
+
+/* The number at the end of the white line. */
+.over {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.mark {
+  width: fit-content;
+  margin-left: auto;
+  text-align: right;
+  opacity: 0;
+  transition:
+    opacity 0.5s var(--ease-settle),
+    transform 0.6s var(--ease-settle);
+}
+.stage[data-lit] .mark {
+  opacity: 1;
+}
+.mark strong {
+  display: block;
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  color: var(--fg);
+}
+.mark span {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── getting it ────────────────────────────────────────────────────────────
+   Both answers are in the page from the start, so it works without a script
+   and a phone never sees a button that would do nothing for it. What the
+   browser says about itself (Download.tsx) comes after and has the last word. */
+.other {
+  display: none;
+}
+.other .facts {
+  max-width: 21rem;
+}
+@media (hover: none) and (pointer: coarse) {
+  .get:not([data-on="mac"]) .mac {
+    display: none;
+  }
+  .get:not([data-on="mac"]) .other {
+    display: block;
+  }
+}
+.get[data-on="other"] .mac {
+  display: none;
+}
+.get[data-on="other"] .other {
+  display: block;
+}
+.facts {
+  /* The light passes under these. */
+  text-shadow:
+    0 0 4px var(--bg),
+    0 0 10px var(--bg);
+  margin-top: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--fg-faint);
+}
+.facts a {
+  color: var(--fg-dim);
+  text-decoration: underline;
+  text-decoration-color: var(--deck-rule-hi);
+  text-underline-offset: 0.2em;
+  transition: color 0.2s var(--ease-settle);
+}
+.facts a:hover {
+  color: var(--fg);
+}
+.sum {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* ── the app's pictures ────────────────────────────────────────────────────
+   A window: its own corners, one hairline, and nothing drawn round it. */
+.window {
+  overflow: hidden;
+  border-radius: clamp(8px, 1vw, 14px);
+  background: #070808;
+  box-shadow:
+    0 0 0 1px #232522,
+    0 40px 90px -40px rgba(0, 0, 0, 0.9);
+}
+.window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.note {
+  margin-top: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--fg-faint);
+}
+/* On a phone a whole window would be too small to read, so it shows a part. */
+@media (max-width: 767px) {
+  .window img {
+    height: var(--tall, 22rem);
+    object-fit: cover;
+    object-position: var(--look, 50%) 50%;
+  }
+}
+
+/* ── the field ─────────────────────────────────────────────────────────────
+   Edge to edge, and out into the page above and below. */
+.field {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.field img {
+  width: 100%;
+  height: 20rem;
+  object-fit: cover;
+  object-position: 46% 60%;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+@media (min-width: 1024px) {
+  .field img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: 100%;
+    object-position: 50% 100%;
+  }
+  .field {
+    min-height: max(38rem, 44vw);
+  }
+}

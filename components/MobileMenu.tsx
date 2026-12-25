@@ -30,6 +30,7 @@ const GROUPS = [
       { l: "Strategy builder", href: "/trade" },
       { l: "Pro charts", href: "/pro" },
       { l: "Quant", href: "/quant" },
+      { l: "Studio for Mac", href: "/studio" },
       { l: "Portfolio", href: "/portfolio" },
     ],
   },

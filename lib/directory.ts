@@ -28,10 +28,11 @@ export const SITE_DIRECTORY = [
   { n: "03", l: "Strategy builder", href: "/trade", d: "draw your forecast — the strategies that fit it draw themselves" },
   { n: "04", l: "Pro charts", href: "/pro", d: "the terminal: drawing tools, replay, paper trading" },
   { n: "05", l: "Quant", href: "/quant", d: "27 teaching bots on real or seed tape — watch models agree and disagree" },
-  { n: "06", l: "Greeks", href: "/greeks", d: "every Greek as a picture, an AI teacher on top" },
-  { n: "07", l: "Pricing", href: "/pricing", d: "free while we build. what pro will include" },
-  { n: "08", l: "About", href: "/about", d: "why paper-only, and who's behind it" },
-  { n: "09", l: "Portfolio", href: "/portfolio", d: "your paper account — positions, wagered, history" },
+  { n: "06", l: "Studio", href: "/studio", d: "the Mac app: say an idea in plain words, see how much of it is luck" },
+  { n: "07", l: "Greeks", href: "/greeks", d: "every Greek as a picture, an AI teacher on top" },
+  { n: "08", l: "Pricing", href: "/pricing", d: "free while we build. what pro will include" },
+  { n: "09", l: "About", href: "/about", d: "why paper-only, and who's behind it" },
+  { n: "10", l: "Portfolio", href: "/portfolio", d: "your paper account — positions, wagered, history" },
 ] as const;
 
 // The nav rail shows the numbered content pages; Portfolio lives in the account

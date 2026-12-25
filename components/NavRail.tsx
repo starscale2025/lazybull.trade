@@ -9,9 +9,9 @@ import { NAV_DIRECTORY, NEW_TAB, newTabProps } from "@/lib/directory";
 // Rail links behind the More menu. Learn / Practice / Strategy builder / Pro
 // charts stay top-level from xl: they are the deck's loop (learn it, practice
 // it, trade it on paper) and each has to be visible on a 1280-1535 laptop.
-// Quant joins the rail at 2xl. The three reference pages stay in More at
-// every width.
-const FOLDED = new Set<string>(["/quant"]);
+// Quant and Studio join the rail at 2xl. The three reference pages stay in
+// More at every width.
+const FOLDED = new Set<string>(["/quant", "/studio"]);
 const ALWAYS_FOLDED = new Set<string>(["/greeks", "/pricing", "/about"]);
 const inMenu = (href: string) => FOLDED.has(href) || ALWAYS_FOLDED.has(href);
 
@@ -77,8 +77,8 @@ export function NavRail() {
   }, []);
 
   const folded = NAV_DIRECTORY.filter((item) => inMenu(item.href));
-  // Lit only for the pages that live in More at every width: Quant is on the
-  // rail itself from 2xl, so lighting More for it would be wrong there.
+  // Lit only for the pages that live in More at every width: Quant and Studio
+  // are on the rail itself from 2xl, so lighting More for them would be wrong there.
   const moreHoldsCurrent = folded.some((item) => ALWAYS_FOLDED.has(item.href) && isCurrent(pathname, item.href));
 
   return (
