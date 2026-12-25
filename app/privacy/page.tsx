@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
   title: "Privacy — lazybull",
   description:
-    "The privacy ledger: exactly what lazybull collects (a Google profile, a paper account, consented product events, practice submissions, billing metadata), who processes it, how long it is kept, and what it never touches — card numbers, real trades, minors.",
+    "The privacy ledger: exactly what lazybull collects (a Google profile, a paper account, consented product events, practice submissions, billing metadata, what LazyBull Studio sends), who processes it, how long it is kept, and what it never touches — card numbers, real trades, minors.",
 };
 
 // The privacy half of the Honesty Ledger. Same voice as /terms: every section
@@ -30,6 +30,12 @@ export const metadata: Metadata = {
 // to the address published on /about rather than inventing an inbox that
 // bounces. Create grievance@ (or name the founder who owns it), then put the
 // name and address here. See docs/COMPLIANCE.md (d).
+//
+// TODO(founders): LazyBull Studio's lines (clauses 01, 04, 07 and 08) are new
+// with the Studio branch. Read them, and move the effective date to the day
+// they go online. When an account is deleted, its rows in studio_devices and
+// studio_strategies go with it, and `userId` is unset in studio_fields: that is
+// the link clause 08 promises to delete.
 
 function Clause({ n, title, children, means }: { n: string; title: string; children: React.ReactNode; means: string }) {
   return (
@@ -56,7 +62,7 @@ export default function PrivacyPage() {
           eyebrow="The honesty ledger"
           title="What we know,"
           accent="exactly."
-          lede="Seven categories, and we can name every field in them. If something is not on this page, we do not collect it."
+          lede="Eight categories, and we can name every field in them. If something is not on this page, we do not collect it."
         >
           <p className="mt-6 text-[0.8125rem] text-fg-faint">Privacy policy · effective 10 September 2026</p>
         </PageHeader>
@@ -66,7 +72,7 @@ export default function PrivacyPage() {
             <Clause
               n="01"
               title="What we collect"
-              means="a Google profile if you sign in, your paper account, consented product events, your consent record itself, your practice submissions, billing metadata from the payment provider, and whatever you type into the AI teacher. That is the whole list."
+              means="a Google profile if you sign in, your paper account, consented product events, your consent record itself, your practice submissions, billing metadata from the payment provider, whatever you type into the AI teacher, and what LazyBull Studio sends if you use our Mac app. That is the whole list."
             >
               <p>
                 <strong className="text-fg">Account</strong> — if you sign in with Google: your name, email address, and
@@ -108,6 +114,15 @@ export default function PrivacyPage() {
                 <strong className="text-fg">AI-teacher and voice requests</strong> — what you send to a model. Detailed in
                 clause 04, because it is the one place your words leave our infrastructure.
               </p>
+              <p>
+                <strong className="text-fg">LazyBull Studio</strong> — only if you use our Mac app. Signed in: the name of
+                your Mac, when it signed in and last called us, and a hash of its key, for 90 days; how many answers you had
+                from its copilot today; a line in our event log when you sign in, publish or ask the copilot; and the
+                strategies you choose to publish, with their code and their results. For every strategy you seal, signed in
+                or not: a fingerprint of it, a fingerprint of what it holds on each day, how many there are, when we saw
+                them, and the account they were stamped with, if there was one. A fingerprint cannot be turned back into a
+                strategy, and we get neither its name nor its code nor its results with it.
+              </p>
             </Clause>
 
             <Clause
@@ -145,8 +160,8 @@ export default function PrivacyPage() {
 
             <Clause
               n="04"
-              title="The AI teacher, and the voice co-pilot"
-              means="press explain and the position you built — strikes, expiries, break-evens — goes to a model provider. Start the voice co-pilot and everything you say goes too. Neither is on unless you start it, and neither is told who you are."
+              title="The AI teacher, the voice co-pilot, and Studio’s copilot"
+              means="press explain and the position you built — strikes, expiries, break-evens — goes to a model provider. Start the voice co-pilot and everything you say goes too. Sign in to Studio and the strategy code you work on goes with every question. None of them is told who you are."
             >
               <p>
                 The <strong className="text-fg">AI teacher</strong> is handed the position on your canvas — strategy, legs,
@@ -168,8 +183,16 @@ export default function PrivacyPage() {
                 disclosure than the free engine, but to one named company instead of two.
               </p>
               <p>
-                If you would rather none of this leaves your machine: don’t press explain and don’t start the co-pilot.
-                Nothing else on lazybull talks to a model.
+                The <strong className="text-fg">copilot in LazyBull Studio</strong>, our Mac app, works only while you are
+                signed in there. Ask it something and it is handed your question, the strategy file you have open, and a
+                summary of its last run, sweep or error. While you type, Studio also sends the lines around your cursor each
+                time you pause, to suggest the next ones. All of it goes through our servers to{" "}
+                <strong className="text-fg">Anthropic</strong> or <strong className="text-fg">OpenAI</strong>, without your
+                name or email, and we keep neither the question nor the answer.
+              </p>
+              <p>
+                If you would rather none of this leaves your machine: don’t press explain, don’t start the co-pilot, and stay
+                signed out in Studio. Nothing else on lazybull talks to a model.
               </p>
             </Clause>
 
@@ -223,7 +246,7 @@ export default function PrivacyPage() {
                 <strong className="text-fg">MongoDB Atlas</strong> stores server-side data.{" "}
                 <strong className="text-fg">Google</strong> handles sign-in, and — on Chrome and Edge — the speech
                 recognition behind the free voice engine. The <strong className="text-fg">AI providers</strong> named in
-                clause 04 receive what you send the teacher or the co-pilot.{" "}
+                clause 04 receive what you send the teacher, the co-pilot or Studio’s copilot.{" "}
                 <strong className="text-fg">Lemon Squeezy</strong> (USD, as merchant of record) and{" "}
                 <strong className="text-fg">Razorpay</strong> (INR) take payments and send us subscription metadata.
               </p>
@@ -242,7 +265,7 @@ export default function PrivacyPage() {
             <Clause
               n="08"
               title="How long we keep it"
-              means="events for 24 months, consent records for as long as you have an account plus three years, everything else while your account is alive. Ask and we delete."
+              means="events for 24 months, consent records for as long as you have an account plus three years, everything else while your account is alive. Ask and we delete. The one thing we cannot delete is Studio’s register of seals, and it holds no names."
             >
               <p>
                 <strong className="text-fg">Product events</strong> are retained for 24 months and then deleted.{" "}
@@ -251,6 +274,14 @@ export default function PrivacyPage() {
                 <strong className="text-fg">Account, paper-trading, Practice and billing</strong> data is kept while your
                 account is active, except where a payment provider or tax law requires a transaction record to be held
                 longer.
+              </p>
+              <p>
+                <strong className="text-fg">Studio’s register of seals</strong> is never changed and never deleted: a record
+                its keeper can edit proves nothing. It holds fingerprints, times and counts, and for a seal stamped while you
+                were signed in, how many fields and seals your account has. It doesn’t say whose account that is. We keep
+                that apart, and it goes when you delete your account. Anyone can read the register. Whoever has a seal file
+                of yours can look up there how many seals that field has by now, how many days each of them has, and when
+                Studio last sent some.
               </p>
               <p>
                 Signed-out data — your local paper account, preferences, and the consent record on your device — can be

@@ -47,6 +47,7 @@ export const PUBLIC_ROUTES = [
   { path: "/learn/broken-vwap", priority: 0.5, changeFrequency: "yearly" as const },
   { path: "/about", priority: 0.5, changeFrequency: "monthly" as const },
   { path: "/safety", priority: 0.5, changeFrequency: "monthly" as const },
+  { path: "/seal", priority: 0.4, changeFrequency: "monthly" as const },
   { path: "/graveyard", priority: 0.3, changeFrequency: "monthly" as const },
   { path: "/privacy", priority: 0.2, changeFrequency: "yearly" as const },
   { path: "/terms", priority: 0.2, changeFrequency: "yearly" as const },

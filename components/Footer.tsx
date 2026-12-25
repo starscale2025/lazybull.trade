@@ -41,6 +41,7 @@ const COLS: { title: string; links: FooterLink[]; roadmap?: string }[] = [
     links: [
       { label: "Bring your own bot", href: "/learn#byob" },
       { label: "The AI quants", href: "/learn#ai-quants" },
+      { label: "Check a sealed strategy", href: "/seal" },
       { label: "Teacher mode", href: "/learn#teacher" },
     ],
     roadmap: "roadmap · api / docs / changelog — soon",

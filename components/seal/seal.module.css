@@ -1,0 +1,65 @@
+/* /seal: a proof from LazyBull Studio, checked in the visitor's browser.
+   The rosette is the one loud thing on the page. Everything else is the calm
+   kit's type and panels. */
+
+.rosette { display: block; width: 100%; height: 100%; }
+.draws path {
+  stroke-dasharray: 1.02; /* a little more than the line, or its two ends don't meet */
+  stroke-dashoffset: 1.02;
+  animation: draw 900ms var(--ease-settle) forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Where the file goes. The whole rosette takes it, and so does the page. */
+.drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--brand-ink) 62%, var(--fg-faint));
+  transition: color 0.5s var(--ease-settle), transform 0.5s var(--ease-settle);
+}
+.drop > svg { position: absolute; inset: 0; }
+/* The words need quiet ground: the lines fade out behind them. */
+.still > svg { mask-image: radial-gradient(circle, transparent 0 34%, #000 52%); }
+.over { color: var(--brand-ink); transform: scale(1.02); }
+.failed { color: var(--bear); }
+
+/* Light spills from a rosette that checked out. */
+.glow::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand) 15%, transparent), transparent 66%);
+  pointer-events: none;
+}
+
+.road { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.road text { font-family: var(--font-sans); font-size: 12px; fill: var(--fg-faint); }
+
+/* The seals of a whole field: in rows where there is room, and on a phone in
+   one line that runs out at its edge, so the chart isn't pushed off the page. */
+.pick { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .pick { flex-wrap: nowrap; overflow-x: auto; padding-right: 3rem; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+}
+
+/* One mark for each day, right under where it is on the line above. */
+.days rect { transition: opacity 0.2s; }
+
+.rise > * { animation: rise 0.7s var(--ease-settle) both; }
+.rise > *:nth-child(2) { animation-delay: 70ms; }
+.rise > *:nth-child(3) { animation-delay: 140ms; }
+.rise > *:nth-child(4) { animation-delay: 210ms; }
+.rise > *:nth-child(5) { animation-delay: 280ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .draws path { animation: none; stroke-dashoffset: 0; }
+  .rise > * { animation: none; }
+  .drop { transition: none; }
+}
