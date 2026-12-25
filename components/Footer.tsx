@@ -21,6 +21,7 @@ const COLS: { title: string; links: FooterLink[]; roadmap?: string }[] = [
       { label: "Greek surface", href: "/greeks" },
       { label: "Quant workbench", href: "/quant" },
       { label: "Pro charts", href: "/pro" },
+      { label: "Studio for Mac", href: "/studio" },
       { label: "Pricing", href: "/pricing" },
     ],
   },

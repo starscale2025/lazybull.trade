@@ -41,6 +41,7 @@ export const PUBLIC_ROUTES = [
   { path: "/trade/chain", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/quant", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/pro", priority: 0.8, changeFrequency: "weekly" as const },
+  { path: "/studio", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/greeks", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/pricing", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/learn/bots", priority: 0.6, changeFrequency: "monthly" as const },

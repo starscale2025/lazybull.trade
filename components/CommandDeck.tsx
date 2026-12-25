@@ -49,6 +49,7 @@ export function CommandDeck() {
       { id: "nav-chain", label: "Open the options chain", group: "navigate", run: go("/trade/chain") },
       { id: "nav-pro", label: "Open pro charts", group: "navigate", run: go("/pro") },
       { id: "nav-quant", label: "Open the quant workbench", group: "navigate", run: go("/quant") },
+      { id: "nav-studio", label: "Get LazyBull Studio for Mac", group: "navigate", run: go("/studio") },
       { id: "nav-portfolio", label: "Open your portfolio", group: "navigate", run: go("/portfolio") },
       { id: "nav-greeks", label: "Open the Greeks lab", group: "navigate", run: go("/greeks") },
       { id: "nav-learn", label: "Open learn", group: "navigate", run: go("/learn") },

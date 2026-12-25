@@ -182,6 +182,19 @@ const nextConfig: NextConfig = {
       // allowance and CSP blocks the intro. `no-cache` still stores it and
       // still gets a 304; it just never serves it without asking first.
       cacheControl("/cinema/scene.html", "no-cache"),
+
+      // LazyBull Studio's disk image. Named as what it is and as a file to
+      // keep, so no browser tries to show it. A release may be replaced under
+      // the same name, and the page states its checksum: a copy is asked about
+      // before it is used again.
+      {
+        source: "/studio/:file(.*\\.dmg)",
+        headers: [
+          { key: "Content-Type", value: "application/x-apple-diskimage" },
+          { key: "Content-Disposition", value: "attachment" },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
     ];
   },
 };
