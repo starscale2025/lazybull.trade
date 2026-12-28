@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           accent="exactly."
           lede="Eight categories, and we can name every field in them. If something is not on this page, we do not collect it."
         >
-          <p className="mt-6 text-[0.8125rem] text-fg-faint">Privacy policy · effective 28 December 2026</p>
+          <p className="mt-6 text-[0.8125rem] text-fg-faint">Privacy policy · effective 29 December 2026</p>
         </PageHeader>
         <div className="shell pb-24">
           <div className="measure-wide">
