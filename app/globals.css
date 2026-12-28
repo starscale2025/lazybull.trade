@@ -4030,3 +4030,8 @@ html[data-motion="paused"] .deck-neon-bloom::before { animation: none; }
   --viz-model: #1F5FD6;
   --viz-ref: #8A8A80;
 }
+
+/* While the guide's window is open, the page's own floating helpers step aside (components/Dock.tsx). */
+html[data-guide="open"] .dock-yields { display: none; }
+/* On a phone the window is as wide as the screen, so the dial in the other corner does too. */
+@media (max-width: 639px) { html[data-guide="open"] .dial-root { display: none; } }

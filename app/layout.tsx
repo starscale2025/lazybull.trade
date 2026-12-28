@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { SessionProvider } from "@/components/SessionProvider";
 import { PaperSync } from "@/components/PaperSync";
 import { Tracker } from "@/components/Tracker";
+import { Guide } from "@/components/guide/Guide";
 import { DockProvider } from "@/components/Dock";
 import { CommandDeck } from "@/components/CommandDeck";
 import { Narrator } from "@/components/Narrator";
@@ -132,6 +133,8 @@ export default function RootLayout({
               <div id="main" className="contents">
                 {children}
               </div>
+              {/* The guide: on every page, and the same one from page to page. */}
+              <Guide />
             </DockProvider>
           </ThemeProvider>
           {/* Cross-device paper-account replication — needs the session. */}

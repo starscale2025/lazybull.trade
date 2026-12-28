@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "motion/react";
 import type { Bar } from "./chartCore";
 import type { QuoteMeta } from "@/lib/pro/voice/analysis";
 import { PERSONAS, DEFAULT_PERSONA, type PersonaId } from "@/lib/pro/voice/personality";
+import { openGuide } from "@/lib/guide/open";
 import { useVoiceAgent, type VoiceActions, type VoiceSnapshot } from "@/lib/pro/voice/useVoiceAgent";
 import { useFreeVoiceAgent } from "@/lib/pro/voice/useFreeVoiceAgent";
 import { DockSlot } from "@/components/Dock";
@@ -141,7 +142,7 @@ export function VoiceAgent({ symbol, timeframe, bars, meta, indicators, actions 
   const connecting = status === "connecting";
 
   return (
-    <DockSlot order={30}>
+    <DockSlot order={30} stays>
     <div className="flex flex-col items-end gap-2">
       {/* Panel */}
       <AnimatePresence>
@@ -278,6 +279,9 @@ export function VoiceAgent({ symbol, timeframe, bars, meta, indicators, actions 
               </form>
               <button onClick={toggleAuto} className="w-full px-3 pb-1.5 text-left t-label text-fg-faint hover:text-fg-dim">
                 Auto-greet on open: <span className={autoGreet ? "text-brand-ink" : "text-fg-faint"}>{autoGreet ? "on" : "off"}</span>
+              </button>
+              <button onClick={() => { setOpen(false); openGuide(); }} className="w-full px-3 pb-2 text-left t-label text-fg-dim hover:text-fg">
+                Questions about the site? Open the guide
               </button>
             </div>
           </motion.div>

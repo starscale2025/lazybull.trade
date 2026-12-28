@@ -159,8 +159,8 @@ export default function PrivacyPage() {
 
             <Clause
               n="04"
-              title="The AI teacher, the voice co-pilot, and Studio’s copilot"
-              means="press explain and the position you built — strikes, expiries, break-evens — goes to a model provider. Start the voice co-pilot and everything you say goes too. Sign in to Studio and the strategy code you work on goes with every question. None of them is told who you are."
+              title="The guide, the AI teacher, the voice co-pilot, and Studio’s copilot"
+              means="the guide only sends your words to a model if we have let your account in. Press explain and the position you built — strikes, expiries, break-evens — goes to a model provider. Start the voice co-pilot and everything you say goes too. Sign in to Studio and the strategy code you work on goes with every question. None of them is told who you are."
             >
               <p>
                 The <strong className="text-fg">AI teacher</strong> is handed the position on your canvas — strategy, legs,
@@ -190,13 +190,19 @@ export default function PrivacyPage() {
                 name or email, and we keep neither the question nor the answer.
               </p>
               <p>
-                For accounts we have let in, <strong className="text-fg">Anthropic’s Claude</strong> answers in all three places:
-                the AI teacher, the co-pilot (which answers nobody else) and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
+                For accounts we have let in, <strong className="text-fg">Anthropic’s Claude</strong> answers in all four places:
+                the guide, the AI teacher, the co-pilot (which answers nobody else) and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
                 email address, until when it has access, and how many questions it asked and what they cost each day. The daily
                 numbers go after 40 days.
               </p>
               <p>
-                If you would rather none of this leaves your machine: don’t press explain, don’t start the co-pilot, and stay
+                The <strong className="text-fg">guide</strong> in the corner of every page answers from a list inside the page,
+                and then nothing you type leaves it. For accounts we have let in, Claude answers instead: Anthropic gets the
+                name of the page you are on and your last few messages. Press its microphone, or let it read aloud, and your
+                browser does that the same way as for the co-pilot.
+              </p>
+              <p>
+                If you would rather none of this leaves your machine: don’t press explain, don’t ask the guide while Claude answers it, don’t start the co-pilot, and stay
                 signed out in Studio. Nothing else on lazybull talks to a model.
               </p>
             </Clause>

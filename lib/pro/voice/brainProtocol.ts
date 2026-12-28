@@ -6,6 +6,7 @@
 
 import { PERSONAS, DEFAULT_PERSONA, type PersonaId } from "./personality";
 import type { MarketAnalysis } from "./analysis";
+import { PLACES } from "@/lib/guide/site";
 import type { WorkspaceState } from "./useVoiceAgent";
 
 export type BrainAction = { tool: string; args: Record<string, unknown> };
@@ -54,6 +55,9 @@ REPLAY (scrub the historical tape)
 
 WATCHLIST
 - add_to_watchlist {"ticker": string} · remove_from_watchlist {"ticker": string}
+
+THE REST OF THE SITE (opening a page ends this talk; do it only when asked to go there)
+- open_page {"page": ${PLACES.filter((p) => !/^\/(pro|practice\/tracks)/.test(p.href)).map((p) => `"${p.href}"`).join("|")}}
 
 TRADING (paper only)
 - open_trade_panel {"open": boolean}
@@ -153,6 +157,8 @@ const VALID_TOOLS = new Set([
   "open_trade_panel", "stage_paper_trade", "confirm_paper_trade", "cancel_staged_trade",
   // lookups (return data)
   "lookup_symbol", "search_symbols",
+  // the rest of the site
+  "open_page",
 ]);
 
 // Actions that return data the model needs before it can answer properly.

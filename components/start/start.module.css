@@ -702,3 +702,6 @@
     animation: none;
   }
 }
+
+/* The guide's button floats in this corner (components/guide): the end of the bar stops short of it. */
+@media (min-width: 640px) { .barEnd { padding-right: 7.5rem; } }

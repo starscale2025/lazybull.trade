@@ -64,7 +64,7 @@ export function FrameZero() {
         <div className="matter-in relative mt-10 w-full [animation-delay:440ms] [@media(max-height:760px)]:mt-6">
           {/* The problem, once, in the smallest voice. Quoted from SEBI's study
               of 20 Aug 2026 (FY26), linked, and never paired with an implied fix. */}
-          <p className="mx-auto max-w-md text-balance text-[0.8125rem] leading-relaxed text-fg-faint xl:absolute xl:bottom-0 xl:right-2 xl:mx-0 xl:max-w-[20rem] xl:text-right">
+          <p className="mx-auto max-w-md text-balance text-[0.8125rem] leading-relaxed text-fg-faint xl:absolute xl:bottom-14 xl:right-2 xl:mx-0 xl:max-w-[20rem] xl:text-right">
             87.7% of India&apos;s individual F&amp;O traders lost money in FY26 — 89% of those under 30.{" "}
             <a
               href="https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-profitability-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103835.html"

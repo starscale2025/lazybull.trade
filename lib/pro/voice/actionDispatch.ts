@@ -6,6 +6,8 @@
 // the agent is allowed to do.
 
 import type { VoiceActions } from "./useVoiceAgent";
+import { guideGo } from "@/lib/guide/open";
+import { placeOf } from "@/lib/guide/site";
 import { INDICATOR_IDS, TIMEFRAMES, CHART_TYPES, RANGE_PRESETS, DRAW_TOOLS } from "./tools";
 
 // Strict coercion. Number() maps null, "", [], true → finite numbers, which
@@ -230,6 +232,12 @@ export async function dispatchSimpleAction(
     case "open_trade_panel": A.openTradePanel(bool(args.open, true)); return { handled: true };
 
     // ── lookups (return data for a follow-up answer) ───────────────────
+    case "open_page": {
+      const to = placeOf(String(args.page ?? ""));
+      if (!to) return { handled: true, failed: true, note: "no such page" };
+      guideGo(to.href);
+      return { handled: true, note: `page → ${to.name}` };
+    }
     case "lookup_symbol": {
       const t = String(args.ticker ?? "").trim();
       if (!t) return { handled: true, note: "no ticker" };

@@ -42,11 +42,11 @@ export function DockProvider({ children }: { children: React.ReactNode }) {
  * the wrapper restores pointer events (the host is pointer-events-none so
  * empty dock space never blocks the page underneath).
  */
-export function DockSlot({ order = 0, children }: { order?: number; children: React.ReactNode }) {
+export function DockSlot({ order = 0, stays = false, children }: { order?: number; /** still shown while the guide's window is open */ stays?: boolean; children: React.ReactNode }) {
   const host = useContext(DockContext);
   if (!host) return null;
   return createPortal(
-    <div className="pointer-events-auto flex flex-col items-end gap-2" style={{ order }}>
+    <div className={`pointer-events-auto flex flex-col items-end gap-2 ${stays ? "" : "dock-yields"}`} style={{ order }}>
       {children}
     </div>,
     host

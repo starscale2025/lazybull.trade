@@ -1,0 +1,108 @@
+/* The guide (Guide.tsx). The deck's palette comes from .deck on each root. */
+.launch {
+  display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding: 0 1rem 0 0.875rem;
+  border: 1px solid var(--deck-rule); border-radius: 999px; background: var(--deck-raised); color: var(--fg);
+  font-size: 0.875rem; font-weight: 500; cursor: pointer;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.55); transition: border-color 0.15s, transform 0.15s;
+}
+.launch:hover { border-color: var(--brand); }
+.launch:active { transform: scale(0.97); }
+.launch:focus-visible, .panel :is(button, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mark { width: 1.625rem; height: auto; flex: none; }
+
+.panel {
+  display: flex; flex-direction: column; width: min(24.5rem, calc(100vw - 2rem));
+  height: min(39rem, calc(100dvh - 6rem)); overflow: hidden;
+  border: 1px solid var(--deck-rule); border-radius: 18px; background: var(--deck-pane); color: var(--fg);
+  box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.7); transform-origin: 100% 100%; animation: arrive 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+
+.head { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.625rem 0.5rem 1rem; }
+.title { font-size: 0.9375rem; font-weight: 600; }
+.where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; color: var(--fg-faint); }
+.tools { display: flex; margin-left: auto; }
+.tools button { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; color: var(--fg-faint); cursor: pointer; }
+.tools button:hover { background: var(--deck-raised); color: var(--fg); }
+.tools button[aria-pressed="true"] { color: var(--brand-ink); }
+/* While Claude thinks, the mark draws itself again and again. */
+.thinking polyline { stroke-dasharray: 60; animation: draw 1.3s ease-in-out infinite; }
+@keyframes draw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -60; } }
+
+.route { position: relative; flex: none; height: 6.125rem; border-bottom: 1px solid var(--border); }
+.route svg { display: block; width: 100%; height: 3.625rem; overflow: visible; }
+.line, .done { fill: none; stroke-width: 1.5; }
+.line { stroke: var(--deck-rule); }
+.done { stroke: var(--brand); stroke-width: 2; }
+.dot { fill: var(--deck-pane); stroke: var(--deck-rule-hi, var(--fg-faint)); stroke-width: 1.5; }
+.past { fill: var(--brand); }
+.here { fill: var(--brand); stroke: var(--deck-pane); stroke-width: 3; }
+.route ol { position: absolute; inset: 3.375rem 0 0; }
+.route li { position: absolute; top: 0; transform: translateX(-50%); }
+.route li:first-child { transform: translateX(-1.125rem); }
+.route li:last-child { left: auto !important; right: 0.75rem; transform: none; }
+.route a { display: grid; padding: 0.125rem 0.375rem; border-radius: 6px; text-align: center; white-space: nowrap; line-height: 1.25; }
+.route li:first-child a { text-align: left; }
+.route li:last-child a { text-align: right; }
+.route b { font-size: 0.8125rem; font-weight: 500; color: var(--fg-dim); }
+.route span { font-size: 0.6875rem; color: var(--fg-faint); }
+.route a:hover b, .route a[aria-current] b { color: var(--fg); }
+.route li:last-child span { display: none; }
+
+.body { flex: 1; mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent); padding-bottom: 1.75rem !important; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.9375rem; line-height: 1.5; }
+.stop { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.big { font-family: var(--font-display), Georgia, serif; font-size: 1.625rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.lead { margin-top: 0.5rem; color: var(--fg-dim); }
+.count { margin-bottom: 0.5rem; font-size: 0.8125rem; color: var(--brand-ink); }
+.small { margin: 1.125rem 0 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--fg-faint); }
+.steps { display: grid; gap: 0.5rem; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 1.375rem 1fr; counter-increment: s; }
+.steps li::before { content: counter(s); font-variant-numeric: tabular-nums; color: var(--brand-ink); }
+.quiet { margin-top: 0.875rem; font-size: 0.875rem; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.you { align-self: flex-end; max-width: 85%; padding: 0.5rem 0.75rem; border-radius: 14px 14px 4px 14px; background: var(--deck-raised); border: 1px solid var(--border); overflow-wrap: anywhere; }
+.guide > p { white-space: pre-line; overflow-wrap: anywhere; }
+.caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--brand); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.places { margin-top: 0.625rem; border-top: 1px solid var(--border); }
+.places :is(a, button) { display: flex; width: 100%; text-align: left; cursor: pointer; align-items: center; justify-content: space-between; padding: 0.5625rem 0.25rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; font-weight: 500; }
+.places svg { flex: none; color: var(--brand-ink); transition: transform 0.15s; }
+.places :is(a, button):hover svg { transform: translateX(3px); }
+.places :is(a, button):hover { background: var(--deck-raised); }
+.wait { color: var(--fg-faint); }
+.note { font-size: 0.8125rem; color: var(--amber-ink); }
+
+.chips { flex: none; display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0.25rem 1rem 0.75rem; }
+.chips button { padding: 0.375rem 0.75rem; border: 1px solid var(--deck-rule); border-radius: 999px; font-size: 0.8125rem; color: var(--fg-dim); text-align: left; cursor: pointer; }
+.chips button:hover { color: var(--fg); border-color: var(--deck-rule-hi, var(--fg-faint)); }
+.chips .tour { border-color: var(--brand); background: var(--brand); color: var(--deck-on-green, #04140b); font-weight: 600; }
+.chips .tour:hover { color: var(--deck-on-green, #04140b); background: var(--brand-hi); }
+.nav { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.25rem 1rem 0.875rem; }
+.dots { display: flex; gap: 0.25rem; }
+.dots i { width: 0.875rem; height: 3px; border-radius: 2px; background: var(--deck-rule); }
+.dots i[data-on] { background: var(--brand); }
+
+.form { flex: none; display: flex; align-items: center; gap: 0.25rem; margin: 0 0.75rem; padding: 0.25rem 0.25rem 0.25rem 0.875rem; border: 1px solid var(--deck-rule); border-radius: 14px; background: var(--deck-sunk); }
+.form:focus-within { border-color: var(--brand); }
+.form textarea { flex: 1; min-width: 0; height: 2.25rem; padding: 0.4375rem 0; resize: none; background: none; outline: none !important; box-shadow: none; font-size: 1rem; line-height: 1.375rem; color: var(--fg); }
+.form textarea::placeholder { color: var(--fg-faint); font-size: 0.875rem; }
+.mic, .send { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 10px; cursor: pointer; color: var(--fg-dim); }
+.mic:hover { background: var(--deck-raised); color: var(--fg); }
+.mic[aria-pressed="true"] { background: var(--bear); color: #fff; }
+.send { background: var(--brand); color: var(--deck-on-green, #04140b); }
+.send:disabled { background: var(--deck-raised); color: var(--fg-faint); cursor: default; }
+.fine { flex: none; padding: 0.4375rem 1rem 0.625rem; font-size: 0.6875rem; color: var(--fg-faint); }
+
+/* the part of a page the tour is talking about */
+:global([data-guide-lit]) { outline: 2px solid var(--brand); outline-offset: 10px; border-radius: 10px; }
+
+@media (max-width: 639px) {
+  .panel { height: min(36rem, calc(100dvh - 6rem)); }
+  .launch { width: 2.875rem; height: 2.875rem; padding: 0; justify-content: center; }
+  .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* the microphone of /pro stays under it */
+.short { height: min(39rem, calc(100dvh - 9.5rem)); }
+@media (max-height: 560px) { .route { display: none; } }
+@media (prefers-reduced-motion: reduce) { .panel, .stop, .caret, .thinking polyline { animation: none; } }
+@media print { .launch, .panel { display: none; } }
