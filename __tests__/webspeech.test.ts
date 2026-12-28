@@ -1,8 +1,6 @@
-// How the co-pilot on /pro picks its voice, and what happens when an online
-// voice doesn't come: the computer's own voice says it instead.
+// What happens when an online voice doesn't come: the computer's own voice says it instead.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ONLINE_VOICE_MS, cancelSpeech, pickVoice, speak } from "@/lib/pro/voice/webspeech";
-import { PERSONAS } from "@/lib/pro/voice/personality";
+import { ONLINE_VOICE_MS, cancelSpeech, speak } from "@/lib/pro/voice/webspeech";
 
 type V = { name: string; lang: string; localService: boolean };
 type U = { text: string; voice?: V; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void };
@@ -20,18 +18,6 @@ beforeEach(() => {
 afterEach(() => { cancelSpeech(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 const asVoice = (v: V) => v as unknown as SpeechSynthesisVoice;
-
-describe("which voice", () => {
-  it("every persona gets its own Google voice in Chrome", () => {
-    const got = Object.values(PERSONAS).map((p) => pickVoice(p.ttsHints)?.name);
-    expect(got).toEqual(["Google UK English Male", "Google UK English Female", "Google US English"]);
-  });
-  it("and one of the computer's where there are none, or when only those are wanted", () => {
-    expect(pickVoice(PERSONAS["desk-veteran"].ttsHints, true)?.name).toBe("Daniel");
-    voices = mac;
-    expect(pickVoice(PERSONAS["desk-veteran"].ttsHints)?.name).toBe("Daniel");
-  });
-});
 
 describe("an online voice that doesn't come", () => {
   const start = () => {

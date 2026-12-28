@@ -20,6 +20,8 @@ export type Ask = {
   /** Room for the answer, and for what the large model thinks before it. */
   maxTokens: number;
   effort?: "low" | "medium" | "high";
+  /** The instructions are the same for everybody: Claude keeps them for a few minutes, and reading them again costs a small part. */
+  keep?: boolean;
 };
 
 export class ClaudeError extends Error {
@@ -61,7 +63,7 @@ type Used = {
 };
 const costOf = (model: string, u: Used) => {
   const [into, out] = priceOf(model);
-  return ((u.input_tokens ?? 0) + 1.25 * (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0)) * into + (u.output_tokens ?? 0) * out;
+  return ((u.input_tokens ?? 0) + 1.25 * (u.cache_creation_input_tokens ?? 0) + 0.1 * (u.cache_read_input_tokens ?? 0)) * into + (u.output_tokens ?? 0) * out;
 };
 
 let held: { key: string; client: Anthropic } | null = null;
@@ -80,7 +82,7 @@ export async function* askClaude(ask: Ask, pass: Pass, signal: AbortSignal): Asy
     const stream = client().beta.messages.stream({
       model,
       max_tokens: ask.maxTokens,
-      system: ask.system,
+      system: ask.keep ? [{ type: "text" as const, text: ask.system, cache_control: { type: "ephemeral" as const } }] : ask.system,
       messages: ask.messages,
       output_config: { effort: ask.effort ?? "medium" },
       ...(model.startsWith("claude-haiku")

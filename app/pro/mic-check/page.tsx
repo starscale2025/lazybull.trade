@@ -1,6 +1,6 @@
 "use client";
 
-// Standalone microphone diagnostic for the voice co-pilot.
+// Standalone microphone diagnostic for the guide.
 // Deliberately does NOT use the voice hook — it drives the raw Web Speech API so
 // it isolates "does this browser/mic work at all" from "is the app logic wrong".
 // Open at /pro/mic-check in a real browser (not an embedded webview).

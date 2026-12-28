@@ -91,7 +91,7 @@ const securityHeaders = (frameOptions: "DENY" | "SAMEORIGIN") => [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: frameOptions },
-  // The voice agent needs the mic (lib/pro/voice/useVoiceAgent.ts); camera and
+  // The guide needs the mic (components/guide/useTalk.ts); camera and
   // geolocation are used nowhere.
   { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
 ];

@@ -153,7 +153,7 @@ export function RightPanel({ symbol, onPickSymbol, onQuote, noData = false }: Pr
     return () => clearTimeout(id);
   }, [list, authStatus]);
 
-  // The voice co-pilot sends add/remove *intents* rather than writing storage
+  // The guide sends add/remove *intents* rather than writing storage
   // itself — this component stays the single writer, so an agent edit can never
   // race (and undo) a manual edit.
   useEffect(() => {
@@ -314,7 +314,7 @@ export function RightPanel({ symbol, onPickSymbol, onQuote, noData = false }: Pr
   const addSym = (s: string) => setList((l) => (l.includes(s) ? l : [...l, s]));
 
   return (
-    <aside className="flex w-full flex-col border-t border-border bg-surface lg:w-[18.75rem] lg:shrink-0 lg:border-l lg:border-t-0">
+    <aside data-guide-side className="flex w-full flex-col border-t border-border bg-surface lg:w-[18.75rem] lg:shrink-0 lg:border-l lg:border-t-0">
       {/* Watchlist header */}
       <div className="flex items-center justify-between border-b border-border px-3 py-2 t-label text-fg-dim">
         {/* A real heading, not a styled span: /pro shipped with ZERO headings, so a

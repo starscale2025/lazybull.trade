@@ -224,8 +224,8 @@ export default function TermsPage() {
               means="it is a language model explaining the position you built. It can be confidently wrong. Check it against the numbers the app already shows you."
             >
               <p>
-                The AI teacher and the voice co-pilot run on third-party language models under a prompt that restricts them
-                to explaining the position you constructed. They can still be <strong className="text-fg">inaccurate,
+                The AI teacher and the guide run on third-party language models under a prompt that restricts them to
+                explaining: the position you constructed, the chart you have open, and how the site works. They can still be <strong className="text-fg">inaccurate,
                 incomplete, or confidently wrong</strong>, and their output is provided as-is with no warranty of
                 correctness. Every response is labelled as AI output. It is never advice, and it is not a substitute for
                 reading the payoff, the Greeks, and the worst case the app computes for you. Usage limits per plan apply and

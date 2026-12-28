@@ -4047,5 +4047,7 @@ html[data-guide="open"] :is(.route-veil, .route-loading) { z-index: calc(var(--z
 }
 /* While the guide's window is open, the page's own floating helpers step aside (components/Dock.tsx). */
 html[data-guide="open"] .dock-yields { display: none; }
+/* On Pro charts the guide stands over the watchlist, and the chart gives it the rest of its width. */
+@media (min-width: 1100px) { html[data-guide="open"] [data-guide-side] { width: 28.75rem; visibility: hidden; } }
 /* On a phone the window is as wide as the screen, so the dial in the other corner does too. */
 @media (max-width: 639px) { html[data-guide="open"] .dial-root { display: none; } }

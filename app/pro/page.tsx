@@ -16,10 +16,10 @@ import { TradingPanel } from "@/components/pro/TradingPanel";
 import { OrderPanel } from "@/components/pro/OrderPanel";
 import { SymbolSearch } from "@/components/pro/SymbolSearch";
 import { placePaperOrder } from "@/lib/pro/paper";
-import { VoiceAgent } from "@/components/pro/VoiceAgent";
 import type { Bar, Drawing, ToolKind } from "@/components/pro/chartCore";
-import type { PlacedOrder } from "@/lib/pro/voice/useVoiceAgent";
-import { computeAnalysis } from "@/lib/pro/voice/analysis";
+import type { PlacedOrder, VoiceActions } from "@/lib/pro/voice/types";
+import { setDesk, type Desk } from "@/lib/guide/desk";
+import { linesOf, type Level } from "@/lib/pro/reader";
 import { usePaper } from "@/lib/stores";
 import { unrealizedPnl } from "@/lib/paper-shares";
 import { syntheticBars } from "@/lib/live-bars";
@@ -84,7 +84,7 @@ export default function ProPage() {
   //  1. React invokes updaters twice under StrictMode (on by default in the App
   //     Router), so pushing from inside recorded two identical snapshots per
   //     drawing and every other undo was a visible no-op.
-  //  2. The voice co-pilot can emit several drawing actions in ONE reply, and
+  //  2. The guide can emit several drawing actions in ONE reply, and
   //     React defers the updater, so batched actions computed from a stale array.
   //
   // The mirror below is what makes both work: it is updated synchronously on
@@ -182,8 +182,8 @@ export default function ProPage() {
   // Only this symbol's drawings render; legacy rows without a sym show
   // everywhere rather than vanishing from old saved workspaces.
   const visibleDrawings = useMemo(
-    () => drawings.filter((d) => !d.sym || d.sym === symbol.sym),
-    [drawings, symbol.sym]
+    () => drawings.filter((d) => (!d.sym || d.sym === symbol.sym) && (!d.tf || d.tf === timeframe)),
+    [drawings, symbol.sym, timeframe]
   );
 
   // ── paper position (shared account — same cash the /trade book uses)
@@ -709,10 +709,10 @@ export default function ProPage() {
     return { sym: symbol.sym, exch: meta?.exchangeName || symbol.exch || "" };
   }, [symbol, meta]);
 
-  // ── voice co-pilot actions (the agent drives the workspace through these) ──
+  // ── what the guide can do here (components/guide) ──
   // We keep a per-render `latest` ref of the real implementations (so they always
   // see fresh state), and expose a STABLE `voiceActions` object that delegates to
-  // it — that keeps the WebRTC session and idle timer from churning every render.
+  // it — so the guide holds one desk for as long as the page is open.
   // Live mirrors so a multi-action reply (e.g. "set colour red then draw a line")
   // reads the value the previous action just set, not the stale render snapshot.
   const colorRef = useRef(color); colorRef.current = color;
@@ -735,7 +735,7 @@ export default function ProPage() {
     try { window.dispatchEvent(new CustomEvent(`lb-watchlist-${kind}`, { detail: { ticker } })); } catch {}
   };
 
-  const voiceLatest = useRef<import("@/lib/pro/voice/useVoiceAgent").VoiceActions | null>(null);
+  const voiceLatest = useRef<VoiceActions | null>(null);
   voiceLatest.current = {
     // ── chart ──
     setSymbolByTicker: async (ticker: string) => {
@@ -746,7 +746,9 @@ export default function ProPage() {
       try {
         const r = await fetch(`/api/symbol-search?q=${encodeURIComponent(t)}`);
         const j = await r.json();
-        const hit = (j.items || [])[0] as { sym: string; name: string; exch: string } | undefined;
+        const items = (j.items || []) as { sym: string; name: string; exch: string }[];
+        const hit = items.find((x) => x.sym === t) ?? items[0];
+        if (!hit) return { ok: false, error: `there is no ${t} here` };
         if (hit?.sym) { const s = { sym: hit.sym, name: hit.name, exch: hit.exch }; setSymbol(s); return { ok: true, symbol: s.sym, name: s.name }; }
       } catch { /* fall through to raw ticker */ }
       setSymbol({ sym: t, name: t, exch: "" });
@@ -768,13 +770,13 @@ export default function ProPage() {
     selectTool: (t: string) => setTool(t as ToolKind),
     setColor: (c: string) => setColor(c),
     drawHorizontal: (price: number) =>
-      setDrawings((cur) => [...cur, { id: `d-${rid()}`, tool: "horizontal", p: price, color: colorRef.current }]),
+      setDrawings((cur) => [...cur, { id: `d-${rid()}`, tool: "horizontal", p: price, color: colorRef.current, sym: symbol.sym }]),
     drawTrendline: (fromPrice, toPrice, fromBarsAgo = 30, toBarsAgo = 0) => {
       if (!hasBars()) return;
       setDrawings((cur) => [...cur, {
         id: `d-${rid()}`, tool: "trendline",
         a: { i: idxFromAgo(fromBarsAgo), p: fromPrice },
-        b: { i: idxFromAgo(toBarsAgo), p: toPrice }, color: colorRef.current,
+        b: { i: idxFromAgo(toBarsAgo), p: toPrice }, color: colorRef.current, sym: symbol.sym, tf: timeframe,
       }]);
     },
     drawFib: (fromPrice, toPrice) => {
@@ -782,7 +784,7 @@ export default function ProPage() {
       setDrawings((cur) => [...cur, {
         id: `d-${rid()}`, tool: "fib",
         a: { i: idxFromAgo(30), p: fromPrice },
-        b: { i: idxFromAgo(0), p: toPrice },
+        b: { i: idxFromAgo(0), p: toPrice }, sym: symbol.sym, tf: timeframe,
       }]);
     },
     drawRect: (fromPrice, toPrice, fromBarsAgo = 20, toBarsAgo = 0) => {
@@ -790,16 +792,16 @@ export default function ProPage() {
       setDrawings((cur) => [...cur, {
         id: `d-${rid()}`, tool: "rect",
         a: { i: idxFromAgo(fromBarsAgo), p: fromPrice },
-        b: { i: idxFromAgo(toBarsAgo), p: toPrice }, color: colorRef.current,
+        b: { i: idxFromAgo(toBarsAgo), p: toPrice }, color: colorRef.current, sym: symbol.sym, tf: timeframe,
       }]);
     },
     drawText: (price, text, barsAgo = 0) => {
       if (!hasBars()) return;
       setDrawings((cur) => [...cur, {
-        id: `d-${rid()}`, tool: "text", a: { i: idxFromAgo(barsAgo), p: price }, text, color: colorRef.current,
+        id: `d-${rid()}`, tool: "text", a: { i: idxFromAgo(barsAgo), p: price }, text, color: colorRef.current, sym: symbol.sym, tf: timeframe,
       }]);
     },
-    clearDrawings: () => setDrawings([]),
+    clearDrawings: () => setDrawings((cur) => cur.filter((d) => d.sym && d.sym !== symbol.sym)),
     undo,
     redo,
     // ── alerts ──
@@ -843,28 +845,6 @@ export default function ProPage() {
       const t = ticker.trim().toUpperCase();
       if (t) watchlistIntent("remove", t);
     },
-    // ── data lookups ──
-    lookupSymbol: async (ticker: string) => {
-      const t = ticker.trim().toUpperCase();
-      if (!t) return { ok: false, error: "no ticker" };
-      try {
-        const r = await fetch(`/api/quote?symbol=${encodeURIComponent(t)}&tf=D`);
-        const j = await r.json();
-        if (!j.ok || !j.bars?.length) return { ok: false, error: j.error || "no data" };
-        const a = computeAnalysis(j.bars as Bar[], j.meta, t, t, "D");
-        return {
-          ok: true, symbol: t, price: a.price, change_pct: a.changePct, change_basis: a.changeBasis,
-          trend: a.trend, rsi: a.rsi, support: a.support, resistance: a.resistance,
-        };
-      } catch (e) { return { ok: false, error: (e as Error).message }; }
-    },
-    searchSymbols: async (q: string) => {
-      try {
-        const r = await fetch(`/api/symbol-search?q=${encodeURIComponent(q)}`);
-        const j = await r.json();
-        return { ok: true, results: (j.items || []).slice(0, 6) };
-      } catch (e) { return { ok: false, error: (e as Error).message }; }
-    },
     // ── state read-back ──
     getWorkspaceState: () => ({
       symbol: symbol.sym,
@@ -875,7 +855,7 @@ export default function ProPage() {
       tool,
       color,
       indicators,
-      // scoped to the visible chart — the co-pilot narrates what's on screen
+      // scoped to the visible chart — the guide talks about what's on screen
       drawingCount: visibleDrawings.length,
       // capped — this is injected into the model prompt every turn
       alerts: alerts.slice(0, 20).map((a) => ({ price: a.price, cond: a.cond, note: a.note?.slice(0, 60), triggered: a.triggered })),
@@ -890,7 +870,7 @@ export default function ProPage() {
   };
 
   // Stable delegate — always calls the freshest implementation above.
-  const voiceActions = useMemo<import("@/lib/pro/voice/useVoiceAgent").VoiceActions>(() => {
+  const voiceActions = useMemo<VoiceActions>(() => {
     const L = () => voiceLatest.current!;
     return {
       setSymbolByTicker: (t) => L().setSymbolByTicker(t),
@@ -927,13 +907,47 @@ export default function ProPage() {
       openTradePanel: (o) => L().openTradePanel(o),
       addToWatchlist: (t) => L().addToWatchlist(t),
       removeFromWatchlist: (t) => L().removeFromWatchlist(t),
-      lookupSymbol: (t) => L().lookupSymbol(t),
-      searchSymbols: (q) => L().searchSymbols(q),
       getWorkspaceState: () => L().getWorkspaceState(),
       onOrderPlaced: (o) => L().onOrderPlaced?.(o),
       showToast: (t, tone) => L().showToast?.(t, tone),
     };
   }, []);
+
+  const deskLatest = useRef<Omit<Desk, "actions"> | null>(null);
+  deskLatest.current = {
+    view: () => ({
+      ...voiceActions.getWorkspaceState(), name: symbol.name || symbol.sym, bars, synthetic, noFeed,
+      ready: !loading && bars.length > 0 && barsSymRef.current === symbol.sym && barsTfRef.current === timeframe,
+    }),
+    mark: (r) => {
+      if (r.sym !== symbol.sym) return { levels: 0, lines: 0 };
+      const label = (l: Level) => [l.side === "here" ? "Price is here" : l.side === "support" ? "Support" : "Resistance", l.frames.join(" ")].filter(Boolean).join(" · ");
+      const levels = [...r.above, ...r.below, ...(r.here ? [r.here] : [])].map((l): Drawing => ({
+        id: `g-${rid()}`, tool: "zone", p: l.p, lo: l.lo, hi: l.hi, side: l.side, strength: l.strength, text: label(l), sym: symbol.sym, by: "guide",
+      }));
+      const lines = linesOf(replayActive ? bars.slice(0, replayCursor + 1) : bars).map((l): Drawing => ({
+        id: `g-${rid()}`, tool: "trendline", a: l.a, b: l.b, color: l.kind === "support" ? "#00c46a" : "#ff2e63", sym: symbol.sym, tf: timeframe, by: "guide",
+      }));
+      setDrawings((cur) => [...cur.filter((d) => d.by !== "guide" || d.sym !== symbol.sym), ...levels, ...lines]);
+      return { levels: levels.length, lines: lines.length };
+    },
+    unmark: () => setDrawings((cur) => cur.filter((d) => d.by !== "guide" || d.sym !== symbol.sym)),
+    place: (t) => {
+      if (replayActive) return { ok: false, say: "No orders during a replay. Stop it first." };
+      if (t.orderType === "limit") {
+        const r = submitOrderStore({ sym: t.sym, side: t.side, type: "limit", qty: t.qty, limitPrice: t.estPrice, tif: "week", marketPrice: t.sym === symbol.sym ? lastPriceRef.current ?? undefined : undefined });
+        return r.ok ? { ok: true, say: `The limit order is in: ${t.side} ${t.qty} ${t.sym} at ${t.estPrice.toFixed(2)}, on paper.` } : { ok: false, say: r.error ?? "The order was refused." };
+      }
+      const price = t.sym === symbol.sym ? lastPriceRef.current : null;
+      if (price == null) return { ok: false, say: `Open ${t.sym} on the chart first, so there is a price to fill it at.` };
+      const r = placePaperOrder({ sym: t.sym, side: t.side, type: "market", qty: t.qty, price });
+      return r.ok ? { ok: true, say: `Done, on paper: ${t.side === "buy" ? "bought" : "sold"} ${t.qty} ${t.sym} at ${r.order.price.toFixed(2)}.` } : { ok: false, say: r.error };
+    },
+  };
+  useEffect(() => setDesk({
+    actions: voiceActions,
+    view: () => deskLatest.current!.view(), mark: (r) => deskLatest.current!.mark(r), unmark: () => deskLatest.current!.unmark(), place: (t) => deskLatest.current!.place(t),
+  }), [voiceActions]);
 
   // ── multi-pane layout
   const panes = useMemo(() => Array.from({ length: layout }, (_, i) => i), [layout]);
@@ -1218,15 +1232,6 @@ export default function ProPage() {
           instant-fill path, which is why "limit" orders were filling at the
           market. The docked panel is now the only order surface. */}
 
-      {/* Voice co-pilot — scoped to /pro only */}
-      <VoiceAgent
-        symbol={symbol}
-        timeframe={timeframe}
-        bars={bars}
-        meta={meta}
-        indicators={indicators}
-        actions={voiceActions}
-      />
     </main>
   );
 }

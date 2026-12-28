@@ -2,7 +2,8 @@
 
 // THE GUIDE: one helper in the corner of every page. It knows which page it is
 // on, answers questions about the site, opens pages while the talk goes on, and
-// walks a newcomer round (TOUR). Mounted once in the root layout, so it stays
+// walks a newcomer round (TOUR). On /pro it is also the one that reads the chart
+// and works it (lib/guide/desk.ts). Mounted once in the root layout, so it stays
 // with the visitor from page to page.
 //
 // Claude answers people an admin has let in (/api/guide). Everybody else gets
@@ -56,8 +57,7 @@ export function Guide() {
   return (
     <DockSlot order={40} stays>
       {shown && <GuidePanel path={path} go={go} close={() => show(false)} />}
-      {/* On /pro the co-pilot's microphone has the corner; its window leads here, and so does ⌘K. */}
-      {!shown && path !== "/pro" && (
+      {!shown && (
         <button ref={button} type="button" onClick={() => show(true)} aria-label="Open the guide" className={`deck deck-opaque ${css.launch}`}>
           <BullMark className={css.mark} strokeWidth={2.6} />
           <span className={css.word}>Guide</span>

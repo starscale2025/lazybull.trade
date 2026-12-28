@@ -1,7 +1,7 @@
 // THE NARRATOR — the terminal's spoken voice. One place composes market
 // commentary and routes it to a pair of visually-hidden aria-live regions:
 // fills are assertive (they're the moment), everything else polite. The same
-// sentences can feed toasts and the voice co-pilot's captions — a11y as the
+// sentences can feed toasts and the guide's captions — a11y as the
 // product's voice, not a compliance layer.
 //
 // A real-time trading app previously had ZERO live regions: fills, quote

@@ -1,28 +1,17 @@
 "use client";
 
+import { SEED_SYMBOLS, type SymbolDef } from "@/lib/pro/symbols";
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { TogglePill, ToolButton } from "@/components/calm/kit";
 import { typedTicker } from "@/lib/market-data/ticker";
 
-export type SymbolDef = { sym: string; name: string; exch: string };
+export type { SymbolDef };
 /** A search result: `typed` is the query offered as a ticker, `delayed` an Indian listing on the lag. */
 type Found = SymbolDef & { typed?: boolean; delayed?: boolean };
 type Menu = "sym" | "chart" | "ind" | "layout";
 
-export const SEED_SYMBOLS: SymbolDef[] = [
-  { sym: "AAPL", name: "Apple Inc.", exch: "NASDAQ" },
-  { sym: "NVDA", name: "Nvidia Corp.", exch: "NASDAQ" },
-  { sym: "TSLA", name: "Tesla Inc.", exch: "NASDAQ" },
-  { sym: "AMZN", name: "Amazon.com", exch: "NASDAQ" },
-  { sym: "MSFT", name: "Microsoft Corp.", exch: "NASDAQ" },
-  { sym: "META", name: "Meta Platforms", exch: "NASDAQ" },
-  { sym: "GOOGL", name: "Alphabet Inc.", exch: "NASDAQ" },
-  { sym: "SPY", name: "SPDR S&P 500 ETF", exch: "ARCA" },
-  { sym: "QQQ", name: "Invesco QQQ", exch: "NASDAQ" },
-  { sym: "BTC-USD", name: "Bitcoin", exch: "CRYPTO" },
-  { sym: "ETH-USD", name: "Ethereum", exch: "CRYPTO" },
-];
+export { SEED_SYMBOLS };
 
 export const TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "D", "W", "M"];
 

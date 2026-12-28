@@ -31,7 +31,7 @@ const MAX_BUNDLES = 40;
 // Add a row here — and nowhere else — when a new key enters .env.example.
 const SECRET_ENV_NAMES = [
   "MONGODB_URI", "AUTH_SECRET", "NEXTAUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET",
-  "OPENAI_API_KEY", "OPENROUTER_API_KEY", "ALPACA_KEY_ID", "ALPACA_SECRET",
+  "OPENAI_API_KEY", "VOICE_API_KEY", "OPENROUTER_API_KEY", "ALPACA_KEY_ID", "ALPACA_SECRET",
   "TWELVE_DATA_API_KEY", "FINNHUB_API_KEY",
   "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN",
 ].join("|");
@@ -179,13 +179,13 @@ section("1. admin boundary — R-00");
 }
 
 // ── 2. AI spend protection (R-02) ───────────────────────────────────────────
-// Both voice routes require a signed-in session by DEFAULT (lib/voice-auth.ts).
+// The guide and its voice answer only signed-in people who were let in.
 // A 200 here means anonymous, billed access is live in production.
 section("2. AI spend protection — R-02");
 {
   const cases = [
-    ["POST /api/realtime/session", "/api/realtime/session", { voice: "cedar" }],
-    ["POST /api/voice/brain", "/api/voice/brain", { messages: [{ role: "user", content: "verify-prod probe" }] }],
+    ["POST /api/guide", "/api/guide", { path: "/", messages: [{ role: "user", content: "verify-prod probe" }] }],
+    ["POST /api/guide/voice", "/api/guide/voice", { text: "verify-prod probe" }],
   ];
   for (const [label, path, body] of cases) {
     const r = await req("POST", at(path), {
@@ -201,11 +201,10 @@ section("2. AI spend protection — R-02");
     } else if (r.status === 200) {
       // Loudest possible: this response just spent real budget on an anonymous call.
       fail(label, `*** 200 OK — ANONYMOUS BILLED ACCESS IS LIVE ***`);
-      note("treat as an incident: unset VOICE_ALLOW_ANON (or set VOICE_REQUIRE_AUTH=1) and redeploy now");
-      note("a 200 from /api/realtime/session means this probe just minted a real billed ek_ token");
+      note("treat as an incident: switch the shared key off on /admin/access now");
     } else if (r.status === 429) {
       fail(label, `429 — the request passed the auth gate and was stopped only by the rate limiter`);
-      note("anonymous callers are reaching the billed path; the gate is open (VOICE_ALLOW_ANON=1?)");
+      note("anonymous callers are reaching the billed path; the gate is open");
     } else if (r.status === 500 && /is not set/i.test(r.text)) {
       // The route checks its provider key BEFORE the auth gate, so this 500
       // proves nothing about the gate — the assertion is simply unverifiable.

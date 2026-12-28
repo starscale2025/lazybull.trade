@@ -1,13 +1,8 @@
-// Shared action dispatcher for BOTH voice engines (free WebSpeech + Claude and
-// paid OpenAI Realtime). Handles every workspace action except the paper-trade
-// ones, which need engine-local staging state and live in each engine.
-//
-// Keeping this in one place means the two engines can never drift apart on what
-// the agent is allowed to do.
+// Does to the chart what the guide asked for, with whatever shape its arguments
+// came in. Paper trades aren't here: those wait for a person's own yes
+// (components/guide/useTalk.ts).
 
-import type { VoiceActions } from "./useVoiceAgent";
-import { guideGo } from "@/lib/guide/open";
-import { placeOf } from "@/lib/guide/site";
+import type { VoiceActions } from "./types";
 import { INDICATOR_IDS, TIMEFRAMES, CHART_TYPES, RANGE_PRESETS, DRAW_TOOLS } from "./tools";
 
 // Strict coercion. Number() maps null, "", [], true → finite numbers, which
@@ -28,7 +23,7 @@ const bool = (v: unknown, fallback: boolean): boolean => {
   return fallback;
 };
 
-// Free models are sloppy about FORMAT ("RSI" not "rsi", "price > 340" not
+// Models are sloppy about FORMAT ("RSI" not "rsi", "price > 340" not
 // {price:340, condition:"above"}). Be forgiving about shape while staying strict
 // about facts — otherwise we silently drop commands the user really did give.
 const canon = (s: string) => s.toLowerCase().replace(/[\s_\-.]/g, "");
@@ -71,8 +66,6 @@ const priceFrom = (args: Record<string, unknown>): number | undefined => {
 
 export type DispatchResult = {
   handled: boolean;
-  /** set for lookup actions — the model needs this fed back before it can answer */
-  data?: unknown;
   /** short human-readable note for the transcript/debug */
   note?: string;
   /** true when the action was understood but its arguments were unusable */
@@ -88,9 +81,9 @@ export async function dispatchSimpleAction(
     // ── chart ──────────────────────────────────────────────────────────
     case "set_symbol": {
       const t = String(args.ticker ?? "").trim();
-      if (!t) return { handled: true, note: "no ticker" };
+      if (!t) return { handled: true, failed: true, note: "no ticker" };
       const r = await A.setSymbolByTicker(t);
-      return { handled: true, note: r.ok ? `symbol → ${r.symbol}` : r.error };
+      return { handled: true, failed: !r.ok, note: r.ok ? r.name : r.error };
     }
     case "set_timeframe": {
       const tf = pick(args.timeframe, TIMEFRAMES);
@@ -142,28 +135,33 @@ export async function dispatchSimpleAction(
     // ── drawing ────────────────────────────────────────────────────────
     case "draw_horizontal": {
       const p = num(args.price);
-      if (p != null) A.drawHorizontal(p);
+      if (p == null) return { handled: true, failed: true, note: "no price to draw at" };
+      A.drawHorizontal(p);
       return { handled: true };
     }
     case "draw_trendline": {
       const f = num(args.from_price), t = num(args.to_price);
-      if (f != null && t != null) A.drawTrendline(f, t, num(args.from_bars_ago), num(args.to_bars_ago));
+      if (f == null || t == null) return { handled: true, failed: true, note: "no price to draw at" };
+      A.drawTrendline(f, t, num(args.from_bars_ago), num(args.to_bars_ago));
       return { handled: true };
     }
     case "draw_fib": {
       const f = num(args.from_price), t = num(args.to_price);
-      if (f != null && t != null) A.drawFib(f, t);
+      if (f == null || t == null) return { handled: true, failed: true, note: "no price to draw at" };
+      A.drawFib(f, t);
       return { handled: true };
     }
     case "draw_rect": {
       const f = num(args.from_price), t = num(args.to_price);
-      if (f != null && t != null) A.drawRect(f, t, num(args.from_bars_ago), num(args.to_bars_ago));
+      if (f == null || t == null) return { handled: true, failed: true, note: "no price to draw at" };
+      A.drawRect(f, t, num(args.from_bars_ago), num(args.to_bars_ago));
       return { handled: true };
     }
     case "draw_text": {
       const p = num(args.price);
       const txt = String(args.text ?? "").trim();
-      if (p != null && txt) A.drawText(p, txt, num(args.bars_ago));
+      if (p == null || !txt) return { handled: true, failed: true, note: "no price to draw at" };
+      A.drawText(p, txt, num(args.bars_ago));
       return { handled: true };
     }
     case "select_tool": {
@@ -195,7 +193,8 @@ export async function dispatchSimpleAction(
     case "delete_alert": {
       const p = priceFrom(args);
       if (p == null) return { handled: true, failed: true, note: "delete_alert needs a price" };
-      return { handled: true, note: A.deleteAlert(p) ? "alert removed" : "no alert near that price" };
+      const gone = A.deleteAlert(p);
+      return { handled: true, failed: !gone, note: gone ? undefined : "there is no alert near that price" };
     }
     case "clear_alerts": A.clearAlerts(); return { handled: true };
     case "open_alerts": A.openAlerts(bool(args.open, true)); return { handled: true };
@@ -211,7 +210,7 @@ export async function dispatchSimpleAction(
     }
     case "replay_seek": {
       const to = num(args.to), step = num(args.step);
-      if (to == null && step == null) return { handled: true, note: "need `to` or `step`" };
+      if (to == null && step == null) return { handled: true, failed: true, note: "no number of bars" };
       A.replaySeek({ to, step });
       return { handled: true };
     }
@@ -230,24 +229,6 @@ export async function dispatchSimpleAction(
 
     // ── trading panel (the ORDER actions are engine-local) ─────────────
     case "open_trade_panel": A.openTradePanel(bool(args.open, true)); return { handled: true };
-
-    // ── lookups (return data for a follow-up answer) ───────────────────
-    case "open_page": {
-      const to = placeOf(String(args.page ?? ""));
-      if (!to) return { handled: true, failed: true, note: "no such page" };
-      guideGo(to.href);
-      return { handled: true, note: `page → ${to.name}` };
-    }
-    case "lookup_symbol": {
-      const t = String(args.ticker ?? "").trim();
-      if (!t) return { handled: true, note: "no ticker" };
-      return { handled: true, data: await A.lookupSymbol(t) };
-    }
-    case "search_symbols": {
-      const q = String(args.query ?? "").trim();
-      if (!q) return { handled: true, note: "no query" };
-      return { handled: true, data: await A.searchSymbols(q) };
-    }
 
     default:
       return { handled: false };

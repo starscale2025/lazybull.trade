@@ -607,6 +607,8 @@ export const Chart = forwardRef<ChartHandle, Props>(function Chart(
       if (d.tool === "horizontal") {
         const y = yOfPrice(d.p, vp, geom);
         if (Math.abs(py - y) <= tol) return d.id;
+      } else if (d.tool === "zone") {
+        if (py >= yOfPrice(d.hi, vp, geom) - 3 && py <= yOfPrice(d.lo, vp, geom) + 3) return d.id;
       } else if (d.tool === "trendline" || d.tool === "ray" || d.tool === "measure" || d.tool === "channel" || d.tool === "fib") {
         const ax = xOfBar(d.a.i, vp, geom);
         const ay = yOfPrice(d.a.p, vp, geom);
@@ -1293,6 +1295,21 @@ export const Chart = forwardRef<ChartHandle, Props>(function Chart(
         {allDrawings.map((d) => (
           <DrawingShape key={d.id} d={d} vp={vp} geom={geom} selected={selectedId === d.id} chartW={size.w} />
         ))}
+        {/* The names of the marked levels, on top of everything drawn. The stronger one
+            speaks where two are too close, and they step aside for the legend. */}
+        {allDrawings.map((d) => {
+          if (d.tool !== "zone" || size.w < 560) return null; // on a phone the price tags and colours say it
+          const y = yOfPrice(d.p, vp, geom);
+          if (y < geom.padT + 8 || y > size.h - 24 || allDrawings.some((o) => o.tool === "zone" && o.id !== d.id && Math.abs(yOfPrice(o.p, vp, geom) - y) < 16 && (o.strength > d.strength || (o.strength === d.strength && o.id > d.id)))) return null;
+          const c = selectedId === d.id ? "var(--cyan)" : d.side === "support" ? "var(--bull)" : d.side === "resistance" ? "var(--bear)" : "var(--amber)";
+          const x = geom.padL + 8 + (y < 50 + 18 * indicators.length ? 210 : 0);
+          return (
+            <g key={`n-${d.id}`} pointerEvents="none">
+              <rect x={x} y={y - 8.5} width={d.text.length * 6.02 + 14} height={17} rx={8.5} fill="var(--bg)" stroke={c} strokeOpacity={0.45} />
+              <text x={x + 7} y={y + 3.5} fontFamily="var(--font-jetbrains)" fontSize="10" fill={c}>{d.text}</text>
+            </g>
+          );
+        })}
 
         {/* Bottom panes: RSI / MACD */}
         {bottomPanes.map((paneId, idx) => {
@@ -1819,6 +1836,20 @@ function DrawingShape({
         <text x={chartW - geom.padR / 2} y={y + 4} textAnchor="middle" fontFamily="var(--font-jetbrains)" fontSize="10" fontWeight="600" fill="var(--bg)">
           {fmt(d.p, 2)}
         </text>
+      </g>
+    );
+  }
+
+  if (d.tool === "zone") {
+    const y = yOfPrice(d.p, vp, geom), top = yOfPrice(d.hi, vp, geom), h = Math.max(3, yOfPrice(d.lo, vp, geom) - top);
+    const c = selected ? "var(--cyan)" : d.side === "support" ? "var(--bull)" : d.side === "resistance" ? "var(--bear)" : "var(--amber)";
+    return (
+      <g data-zone={d.side}>
+        <rect x={geom.padL} y={top} width={chartW - geom.padR - geom.padL} height={h} fill={c} fillOpacity={0.05 + d.strength * 0.0009} />
+        <line x1={geom.padL} x2={chartW - geom.padR} y1={y} y2={y} stroke={c} strokeOpacity={0.35 + d.strength * 0.004} strokeWidth={d.strength > 66 ? 1.4 : 1} strokeDasharray={d.strength > 33 ? undefined : "5 4"} />
+        {/* Where price stands inside a level, the axis keeps the price's own tag. */}
+        {d.side !== "here" && <rect x={chartW - geom.padR + 2} y={y - 8} width={geom.padR - 4} height={16} rx={3} fill={c} />}
+        {d.side !== "here" && <text x={chartW - geom.padR / 2} y={y + 4} textAnchor="middle" fontFamily="var(--font-jetbrains)" fontSize="10" fontWeight="600" fill="var(--bg)">{fmt(d.p, 2)}</text>}
       </g>
     );
   }

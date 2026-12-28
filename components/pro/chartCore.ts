@@ -144,7 +144,9 @@ type DrawingShape_ =
   | { id: string; tool: "text"; a: { i: number; p: number }; text: string; color: string }
   | { id: string; tool: "brush"; pts: { i: number; p: number }[]; color: string }
   | { id: string; tool: "measure"; a: { i: number; p: number }; b: { i: number; p: number } }
-  | { id: string; tool: "callout"; a: { i: number; p: number }; text: string; color: string };
+  | { id: string; tool: "callout"; a: { i: number; p: number }; text: string; color: string }
+  // A level the guide marked (lib/pro/reader.ts): a band of prices, so it is right on every bar size.
+  | { id: string; tool: "zone"; p: number; lo: number; hi: number; side: "support" | "resistance" | "here"; strength: number; text: string };
 
 /**
  * Every drawing may carry the symbol it was drawn on. Without this, a trendline
@@ -152,7 +154,13 @@ type DrawingShape_ =
  * visually plausible and completely wrong. Legacy drawings (no sym) still show
  * everywhere rather than disappearing from saved workspaces.
  */
-export type Drawing = DrawingShape_ & { sym?: string };
+export type Drawing = DrawingShape_ & {
+  sym?: string;
+  /** The bar size it was drawn on, for what is tied to bar numbers: on another one those are other days. */
+  tf?: string;
+  /** The guide drew it, and takes it away when it marks the chart again. */
+  by?: "guide";
+};
 
 export type ToolKind =
   | "cursor"

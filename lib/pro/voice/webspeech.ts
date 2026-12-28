@@ -167,23 +167,6 @@ export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
-// Pick the nicest available English voice, optionally biased by name hints.
-// Asked afresh each time: Chrome adds its online voices after the first list.
-// `local`: only voices that need no internet.
-export function pickVoice(hints: string[] = [], local = false): SpeechSynthesisVoice | null {
-  const now = ttsSupported() ? window.speechSynthesis.getVoices() : [];
-  const voices = (now.length ? now : cachedVoices).filter((v) => !local || v.localService);
-  if (!voices.length) return null;
-  const en = voices.filter((v) => /^en(-|_|$)/i.test(v.lang));
-  const pool = en.length ? en : voices;
-  for (const h of hints) {
-    const hit = pool.find((v) => v.name.toLowerCase().includes(h.toLowerCase()));
-    if (hit) return hit;
-  }
-  const nice = pool.find((v) => /(natural|neural|google|samantha|daniel|aaron|zoe)/i.test(v.name));
-  return nice || pool[0];
-}
-
 /** How long an online voice may take to begin before the spare one speaks. */
 export const ONLINE_VOICE_MS = 3_500;
 let speech = 0; // which speak() is the current one; cancelSpeech ends it

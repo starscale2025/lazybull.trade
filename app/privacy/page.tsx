@@ -159,8 +159,8 @@ export default function PrivacyPage() {
 
             <Clause
               n="04"
-              title="The guide, the AI teacher, the voice co-pilot, and Studio’s copilot"
-              means="the guide only sends your words to a model if we have let your account in. Press explain and the position you built — strikes, expiries, break-evens — goes to a model provider. Start the voice co-pilot and everything you say goes too. Sign in to Studio and the strategy code you work on goes with every question. None of them is told who you are."
+              title="The guide, the AI teacher, and Studio’s copilot"
+              means="the guide only sends your words to a model if we have let your account in, and on Pro charts what is on your chart goes with them. Press explain and the position you built — strikes, expiries, break-evens — goes to a model provider. Sign in to Studio and the strategy code you work on goes with every question. None of them is told who you are."
             >
               <p>
                 The <strong className="text-fg">AI teacher</strong> is handed the position on your canvas — strategy, legs,
@@ -168,18 +168,6 @@ export default function PrivacyPage() {
                 that only describes what you already built: it does not recommend, does not size, and does not forecast.
                 Every answer is labelled as AI output. Your name, email, and session are not part of the request. When no
                 model key is configured the product answers from a deterministic local fallback instead, and says so.
-              </p>
-              <p>
-                The <strong className="text-fg">voice co-pilot</strong> discloses more, so read this before you start it. It
-                is shown the same picture of your workspace — symbol, indicators, alerts and their notes, watchlist, paper
-                orders — plus the computed read of the chart. On the free engine, your speech is turned into text by your
-                browser’s built-in recognition, which on Chrome and Edge means the raw microphone audio is uploaded to{" "}
-                <strong className="text-fg">Google’s speech service</strong>; the transcript then goes to{" "}
-                <strong className="text-fg">Anthropic</strong>, whose Claude writes the answer. Your browser reads it aloud:
-                Chrome and Edge do that with online voices, so the text of the answer goes to Google or Microsoft to be turned
-                into sound. The premium engine streams your microphone audio straight to{" "}
-                <strong className="text-fg">OpenAI</strong> and sends the same context down the same connection — more
-                disclosure than the free engine, but to one named company instead of two.
               </p>
               <p>
                 The <strong className="text-fg">copilot in LazyBull Studio</strong>, our Mac app, works only while you are
@@ -190,20 +178,30 @@ export default function PrivacyPage() {
                 name or email, and we keep neither the question nor the answer.
               </p>
               <p>
-                For accounts we have let in, <strong className="text-fg">Anthropic’s Claude</strong> answers in all four places:
-                the guide, the AI teacher, the co-pilot (which answers nobody else) and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
+                For accounts we have let in, <strong className="text-fg">Anthropic’s Claude</strong> answers in all three places:
+                the guide, the AI teacher and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
                 email address, until when it has access, and how many questions it asked and what they cost each day. The daily
                 numbers go after 40 days.
               </p>
               <p>
                 The <strong className="text-fg">guide</strong> in the corner of every page answers from a list inside the page,
-                and then nothing you type leaves it. For accounts we have let in, Claude answers instead: Anthropic gets the
-                name of the page you are on and your last few messages. Press its microphone, or let it read aloud, and your
-                browser does that the same way as for the co-pilot.
+                and reads charts with arithmetic in your browser. Then nothing you type leaves it. For accounts we have let in,
+                Claude answers instead: Anthropic gets the name of the page you are on and your last few messages. On Pro charts
+                it also gets what is on your chart: the stock and the numbers worked out from its prices, your indicators, alerts
+                and their notes, your watchlist, and your latest paper orders.
               </p>
               <p>
-                If you would rather none of this leaves your machine: don’t press explain, don’t ask the guide while Claude answers it, don’t start the co-pilot, and stay
-                signed out in Studio. Nothing else on lazybull talks to a model.
+                Press <strong className="text-fg">Talk</strong> and your browser turns your speech into text. On Chrome and Edge
+                that means the sound from your microphone goes to{" "}
+                <strong className="text-fg">Google’s or Microsoft’s speech service</strong>. Let the guide read aloud and the text of the
+                answer is turned into sound: by your computer, by Google or Microsoft with their online voices, or, where the
+                guide offers its natural voice, by <strong className="text-fg">OpenAI</strong>, which gets that text and nothing
+                about you.
+              </p>
+              <p>
+                If you would rather none of this leaves your machine: don’t press explain, don’t ask the guide while Claude
+                answers it, don’t press Talk or let it read aloud, and stay signed out in Studio. Nothing else on lazybull talks
+                to a model.
               </p>
             </Clause>
 
@@ -256,9 +254,9 @@ export default function PrivacyPage() {
                 <strong className="text-fg">Vercel</strong> hosts and serves the app.{" "}
                 <strong className="text-fg">MongoDB Atlas</strong> stores server-side data.{" "}
                 <strong className="text-fg">Google</strong> handles sign-in, and — on Chrome and Edge — the speech
-                recognition behind the free voice engine; in Chrome it also makes the voice that reads answers aloud, and in
+                recognition behind the guide’s microphone. In Chrome it also makes the voices that read answers aloud, and in
                 Edge <strong className="text-fg">Microsoft</strong> does. The <strong className="text-fg">AI providers</strong> named in
-                clause 04 receive what you send the teacher, the co-pilot or Studio’s copilot.{" "}
+                clause 04 receive what you send the teacher, the guide or Studio’s copilot.{" "}
                 <strong className="text-fg">Lemon Squeezy</strong> (USD, as merchant of record) and{" "}
                 <strong className="text-fg">Razorpay</strong> (INR) take payments and send us subscription metadata.
               </p>

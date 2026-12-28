@@ -16,10 +16,6 @@ import { NextResponse, type NextRequest } from "next/server";
 // CLIENT-SIDE EXTERNAL-ORIGIN INVENTORY (grepped app/ lib/ components/ —
 // server-only fetches in app/api/** and lib/market-data/** never hit the
 // browser, so they need no CSP allowance):
-//   • https://api.openai.com          — WebRTC SDP offer POST for the voice
-//     agent (lib/pro/voice/useVoiceAgent.ts:447). The audio itself flows over
-//     DTLS/SRTP, which CSP does not govern; only this HTTPS signalling call
-//     needs connect-src.
 //   • https://*.googleusercontent.com — Google OAuth avatar rendered by
 //     components/AuthButtons.tsx:64. Google is the only auth provider
 //     (lib/auth.ts), and its avatar host varies across lh* subdomains.
@@ -95,7 +91,7 @@ function csp(nonce: string): string {
     // <style> with no nonce, and an injected stylesheet is a far weaker sink
     // than an injected script. Standard practice, accepted trade-off.
     "style-src 'self' 'unsafe-inline'",
-    "connect-src 'self' https://api.openai.com https://cdn.jsdelivr.net" + (quantAiOrigin ? " " + quantAiOrigin : ""),
+    "connect-src 'self' https://cdn.jsdelivr.net" + (quantAiOrigin ? " " + quantAiOrigin : ""),
     "img-src 'self' data: blob: https://*.googleusercontent.com",
     "font-src 'self' data:",
     "media-src 'self'",
