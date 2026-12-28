@@ -384,7 +384,7 @@ atomicity; that is what makes the single-flight lock and the per-IP guard testab
 
 **`.env.example`** is grouped and commented: MongoDB; Auth.js/Google; market data (Alpaca → Twelve
 Data → Finnhub, all optional); KV (also the store behind the fleet-wide limiter); AI surfaces
-(OpenAI, OpenRouter, voice gates); admin + the quant service URL; billing (Lemon Squeezy variants,
+(OpenAI, Anthropic, voice gates); admin + the quant service URL; billing (Lemon Squeezy variants,
 Razorpay plans, comp grants, `LAZYBULL_INR_PER_USD`); region and consent; social links; the Yahoo
 flag. The app runs with **zero** env vars set — every subsystem degrades on its own terms.
 

@@ -419,7 +419,7 @@ console.log(`
       the CSP can be promoted from Report-Only to enforced.
 
   [ ] Provider billing alerts are configured.
-      Hard budget caps + email alerts on OpenAI and OpenRouter (R-02 follow-up).
+      Hard budget caps + email alerts on OpenAI and Anthropic (R-02 follow-up).
       The auth gate limits WHO can spend; only a billing cap limits HOW MUCH.
 
   [ ] Production env var inventory matches .env.example.

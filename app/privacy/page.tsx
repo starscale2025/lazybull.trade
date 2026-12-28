@@ -175,9 +175,9 @@ export default function PrivacyPage() {
                 orders — plus the computed read of the chart. On the free engine, your speech is turned into text by your
                 browser’s built-in recognition, which on Chrome and Edge means the raw microphone audio is uploaded to{" "}
                 <strong className="text-fg">Google’s speech service</strong>; the transcript then goes to{" "}
-                <strong className="text-fg">OpenRouter</strong>, which routes it to a free community model. Free models are
-                only served to accounts that allow prompt logging, so assume that provider stores those prompts and may use
-                them to train future models. The premium engine streams your microphone audio straight to{" "}
+                <strong className="text-fg">Anthropic</strong>, whose Claude writes the answer. Your browser reads it aloud:
+                Chrome and Edge do that with online voices, so the text of the answer goes to Google or Microsoft to be turned
+                into sound. The premium engine streams your microphone audio straight to{" "}
                 <strong className="text-fg">OpenAI</strong> and sends the same context down the same connection — more
                 disclosure than the free engine, but to one named company instead of two.
               </p>
@@ -191,8 +191,7 @@ export default function PrivacyPage() {
               </p>
               <p>
                 For accounts we have let in, <strong className="text-fg">Anthropic’s Claude</strong> answers in all three places:
-                the AI teacher, the co-pilot (instead of OpenRouter; your browser still turns speech into text as described
-                above) and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
+                the AI teacher, the co-pilot (which answers nobody else) and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
                 email address, until when it has access, and how many questions it asked and what they cost each day. The daily
                 numbers go after 40 days.
               </p>
@@ -251,7 +250,8 @@ export default function PrivacyPage() {
                 <strong className="text-fg">Vercel</strong> hosts and serves the app.{" "}
                 <strong className="text-fg">MongoDB Atlas</strong> stores server-side data.{" "}
                 <strong className="text-fg">Google</strong> handles sign-in, and — on Chrome and Edge — the speech
-                recognition behind the free voice engine. The <strong className="text-fg">AI providers</strong> named in
+                recognition behind the free voice engine; in Chrome it also makes the voice that reads answers aloud, and in
+                Edge <strong className="text-fg">Microsoft</strong> does. The <strong className="text-fg">AI providers</strong> named in
                 clause 04 receive what you send the teacher, the co-pilot or Studio’s copilot.{" "}
                 <strong className="text-fg">Lemon Squeezy</strong> (USD, as merchant of record) and{" "}
                 <strong className="text-fg">Razorpay</strong> (INR) take payments and send us subscription metadata.

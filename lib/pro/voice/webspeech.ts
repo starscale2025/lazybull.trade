@@ -2,7 +2,8 @@
 
 // Free, no-key voice I/O using the browser's built-in Web Speech API.
 // - Listening: SpeechRecognition (Chrome/Edge send audio to Google's STT, free)
-// - Speaking:  speechSynthesis (offline, free)
+// - Speaking:  speechSynthesis (free; Chrome's Google voices are made online,
+//   the computer's own voices are the spare)
 // The brain (what to say / which tools to call) is a separate LLM call — this
 // module only handles ears + mouth. Works best in Chrome/Edge; Safari partial;
 // Firefox has no SpeechRecognition (we degrade to text-only there).
@@ -167,8 +168,11 @@ export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
 }
 
 // Pick the nicest available English voice, optionally biased by name hints.
-export function pickVoice(hints: string[] = []): SpeechSynthesisVoice | null {
-  const voices = cachedVoices.length ? cachedVoices : (ttsSupported() ? window.speechSynthesis.getVoices() : []);
+// Asked afresh each time: Chrome adds its online voices after the first list.
+// `local`: only voices that need no internet.
+export function pickVoice(hints: string[] = [], local = false): SpeechSynthesisVoice | null {
+  const now = ttsSupported() ? window.speechSynthesis.getVoices() : [];
+  const voices = (now.length ? now : cachedVoices).filter((v) => !local || v.localService);
   if (!voices.length) return null;
   const en = voices.filter((v) => /^en(-|_|$)/i.test(v.lang));
   const pool = en.length ? en : voices;
@@ -180,23 +184,41 @@ export function pickVoice(hints: string[] = []): SpeechSynthesisVoice | null {
   return nice || pool[0];
 }
 
+/** How long an online voice may take to begin before the spare one speaks. */
+export const ONLINE_VOICE_MS = 3_500;
+let speech = 0; // which speak() is the current one; cancelSpeech ends it
+
 export function speak(
   text: string,
-  opts: { voice?: SpeechSynthesisVoice | null; rate?: number; pitch?: number; onStart?: () => void; onEnd?: () => void } = {},
+  opts: { voice?: SpeechSynthesisVoice | null; spare?: SpeechSynthesisVoice | null; rate?: number; pitch?: number; onStart?: () => void; onEnd?: () => void } = {},
 ): void {
   if (!ttsSupported() || !text.trim()) { opts.onEnd?.(); return; }
-  const synth = window.speechSynthesis;
-  const u = new SpeechSynthesisUtterance(text);
-  if (opts.voice) u.voice = opts.voice;
-  u.rate = opts.rate ?? 1.05;
-  u.pitch = opts.pitch ?? 1;
-  u.onstart = () => opts.onStart?.();
-  u.onend = () => opts.onEnd?.();
-  u.onerror = () => opts.onEnd?.();
-  synth.speak(u);
+  const synth = window.speechSynthesis, mine = ++speech;
+  const say = (voice: SpeechSynthesisVoice | null | undefined, spare: SpeechSynthesisVoice | null | undefined) => {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.rate = opts.rate ?? 1.05;
+    u.pitch = opts.pitch ?? 1;
+    let over = false, begun = false;
+    let slow: ReturnType<typeof setTimeout> | undefined;
+    const current = () => !over && mine === speech;
+    const useSpare = () => { over = true; clearTimeout(slow); synth.cancel(); say(spare, null); };
+    if (spare) slow = setTimeout(() => { if (current() && !begun) useSpare(); }, ONLINE_VOICE_MS);
+    u.onstart = () => { if (!current()) return; begun = true; clearTimeout(slow); opts.onStart?.(); };
+    u.onend = () => { if (!current()) return; over = true; clearTimeout(slow); opts.onEnd?.(); };
+    u.onerror = (e) => {
+      if (!current()) return;
+      // "not-allowed" is the browser waiting for a click: another voice won't help.
+      if (spare && !begun && e.error !== "not-allowed") return useSpare();
+      over = true; clearTimeout(slow); opts.onEnd?.();
+    };
+    synth.speak(u);
+  };
+  say(opts.voice, opts.voice && !opts.voice.localService ? opts.spare : null);
 }
 
 export function cancelSpeech(): void {
+  speech++;
   if (ttsSupported()) { try { window.speechSynthesis.cancel(); } catch {} }
 }
 

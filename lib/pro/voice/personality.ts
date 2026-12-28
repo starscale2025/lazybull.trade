@@ -17,6 +17,8 @@ export type Persona = {
   tone: string;
   // used by the free browser-speech engine: name hints to pick a system TTS
   // voice, plus a speaking rate that fits the vibe.
+  // Best first: Chrome's own Google voices, Edge's, then the robotic ones that
+  // come with the computer. The first two are made online, from the text.
   ttsHints: string[];
   ttsRate: number;
 };
@@ -27,7 +29,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     label: "Desk Veteran",
     blurb: "Sharp, fast, a little cocky. Zero fluff.",
     voice: "cedar",
-    ttsHints: ["Daniel", "Aaron", "Google UK English Male", "Microsoft Guy", "male"],
+    ttsHints: ["Google UK English Male", "Microsoft Guy", "Daniel", "Aaron"],
     ttsRate: 1.08,
     tone:
       "Persona: a sharp, seasoned trading-desk veteran. Confident, quick, a little cocky, zero fluff. " +
@@ -40,7 +42,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     label: "Calm Mentor",
     blurb: "Warm, patient, explains the why.",
     voice: "sage",
-    ttsHints: ["Samantha", "Google US English", "Microsoft Aria", "Zoe", "female"],
+    ttsHints: ["Google UK English Female", "Microsoft Aria", "Samantha", "Zoe"],
     ttsRate: 0.98,
     tone:
       "Persona: a calm, warm trading mentor. Patient and encouraging, never condescending. " +
@@ -52,7 +54,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     label: "Hype Trader",
     blurb: "High energy floor-trader. Loud and fun.",
     voice: "ash",
-    ttsHints: ["Aaron", "Fred", "Google US English", "Microsoft Guy", "male"],
+    ttsHints: ["Google US English", "Microsoft Guy", "Aaron", "Fred"],
     ttsRate: 1.15,
     tone:
       "Persona: a high-energy floor trader. Loud, fun, hyped — 'let's GO, NVDA's ripping!' — but still accurate. " +

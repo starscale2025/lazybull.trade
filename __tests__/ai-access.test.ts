@@ -286,6 +286,14 @@ describe("the three doors to Claude", () => {
     expect(sent).toHaveLength(0);
   });
 
+  it("the co-pilot asks no other provider, whatever keys are set", async () => {
+    process.env.OPENROUTER_API_KEY = "sk-or-left-over";
+    const out = vi.spyOn(globalThis, "fetch"); as(BEN);
+    expect((await talk([{ role: "system", content: system }, { role: "user", content: "Hi" }])).status).toBe(403);
+    expect(out).not.toHaveBeenCalled();
+    out.mockRestore();
+  });
+
   it("nobody else reaches Claude through any of them", async () => {
     const hello = [{ role: "system", content: system }, { role: "user", content: "Hi" }];
     expect((await talk(hello)).status).toBe(401);

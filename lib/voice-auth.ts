@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 
 // Auth gate shared by the billed voice endpoints (/api/realtime/session,
 // /api/voice/brain). Every accepted request there spends real OpenAI or
-// OpenRouter budget, so access is members-only by DEFAULT (threat model R-02):
+// Anthropic budget, so access is members-only by DEFAULT (threat model R-02):
 //   • flags unset           → auth required (secure default)
 //   • VOICE_ALLOW_ANON=1    → anonymous callers allowed (explicit demo opt-in)
 //   • VOICE_REQUIRE_AUTH=1  → auth required regardless — wins over ALLOW_ANON

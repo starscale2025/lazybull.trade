@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-// The voice endpoints spend real OpenAI/OpenRouter budget, so their default is
+// The voice endpoints spend real OpenAI/Anthropic budget, so their default is
 // members-only (threat model R-02). Covers the flag matrix in lib/voice-auth.ts
 // and the wired-up 401 on both routes — auth must be checked BEFORE any
 // upstream call is made.
@@ -23,12 +23,12 @@ beforeEach(() => {
   for (const f of FLAGS) delete process.env[f];
   // let both routes get past their key-presence checks and reach the gate
   process.env.OPENAI_API_KEY = "sk-test";
-  process.env.OPENROUTER_API_KEY = "sk-or-test";
+  process.env.ANTHROPIC_API_KEY = "sk-ant-test";
 });
 afterEach(() => {
   for (const f of FLAGS) delete process.env[f];
   delete process.env.OPENAI_API_KEY;
-  delete process.env.OPENROUTER_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
   vi.restoreAllMocks();
 });
 

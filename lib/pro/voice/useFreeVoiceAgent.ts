@@ -1,7 +1,7 @@
 "use client";
 
-// FREE voice engine: browser Web Speech (ears + mouth) + an OpenRouter free
-// text model (brain). Turn-based: listen → think → speak. Mirrors the return
+// FREE voice engine: browser Web Speech (ears + mouth) + Claude through
+// /api/voice/brain (brain). Turn-based: listen → think → speak. Mirrors the return
 // shape of useVoiceAgent (the paid OpenAI Realtime engine) so VoiceAgent.tsx
 // can use either as a drop-in.
 
@@ -14,7 +14,7 @@ import { dispatchSimpleAction } from "./actionDispatch";
 import { isAffirmative, STAGED_TTL_MS } from "./confirm";
 import {
   createRecognizer, type Recognizer, ttsSupported, sttSupported,
-  loadVoices, pickVoice, speak, cancelSpeech, isSpeaking as ttsIsSpeaking,
+  loadVoices, pickVoice, speak, ONLINE_VOICE_MS, cancelSpeech, isSpeaking as ttsIsSpeaking,
 } from "./webspeech";
 import type {
   VoiceActions, VoiceSnapshot, VoiceStatus, TranscriptEntry, StagedTrade, PlacedOrder,
@@ -58,7 +58,6 @@ export function useFreeVoiceAgent({ getSnapshot, actions, persona }: Args) {
   const recognizerRef = useRef<Recognizer | null>(null);
   const historyRef = useRef<ChatMsg[]>([]);
   const systemPromptRef = useRef<string>("");
-  const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const lastAssistantRef = useRef<string>("");
   const stagedRef = useRef<StagedTrade | null>(null);
   const affirmedSinceStageRef = useRef(false); // did the user affirmatively say yes since staging?
@@ -210,7 +209,8 @@ export function useFreeVoiceAgent({ getSnapshot, actions, persona }: Args) {
     lastAssistantRef.current = text;
     recognizerRef.current?.setEnabled(false);
     setListening(false);
-    const rate = (PERSONAS[personaRef.current] ?? PERSONAS[DEFAULT_PERSONA]).ttsRate;
+    const { ttsRate: rate, ttsHints } = PERSONAS[personaRef.current] ?? PERSONAS[DEFAULT_PERSONA];
+    const voice = pickVoice(ttsHints);
     let started = false;
 
     // If TTS never even starts (silently blocked/queued), recover fast.
@@ -218,7 +218,7 @@ export function useFreeVoiceAgent({ getSnapshot, actions, persona }: Args) {
       if (started) return;
       if (isGreeting) setNeedsTap(true);
       finishSpeaking();
-    }, 1800);
+    }, voice && !voice.localService ? ONLINE_VOICE_MS + 1800 : 1800);
 
     // Hard failsafe: the mic must NEVER stay disabled indefinitely, whatever the
     // browser does with our utterance.
@@ -226,7 +226,8 @@ export function useFreeVoiceAgent({ getSnapshot, actions, persona }: Args) {
     speechFailsafeRef.current = setTimeout(() => finishSpeaking(), 25_000);
 
     speak(text, {
-      voice: voiceRef.current,
+      voice,
+      spare: pickVoice(ttsHints, true),
       rate,
       onStart: () => { started = true; clearTimeout(startGuard); setNeedsTap(false); setSpeaking(true); },
       onEnd: () => { clearTimeout(startGuard); finishSpeaking(); },
@@ -352,7 +353,6 @@ export function useFreeVoiceAgent({ getSnapshot, actions, persona }: Args) {
     if (!ttsSupported()) { setError("this browser can't do speech — try Chrome"); setStat("error"); return; }
     await loadVoices();
     if (!mountedRef.current) return;
-    voiceRef.current = pickVoice((PERSONAS[p] ?? PERSONAS[DEFAULT_PERSONA]).ttsHints);
     systemPromptRef.current = buildSystemPrompt(p);
     historyRef.current = [];
 

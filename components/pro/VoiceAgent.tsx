@@ -18,7 +18,7 @@ import { ToolButton } from "@/components/calm/kit";
 /** A ToolButton at the panel's row height. */
 const SMALL = "!h-6 !px-2 !text-[0.6875rem]";
 
-// "free" (default) = browser speech + OpenRouter free model, $0.
+// "free" (default) = browser speech, and Claude on the site's key for people who were let in.
 // "openai"        = paid OpenAI Realtime voice. Set NEXT_PUBLIC_VOICE_PROVIDER=openai to switch.
 const USE_OPENAI = (process.env.NEXT_PUBLIC_VOICE_PROVIDER ?? "free") === "openai";
 
@@ -151,7 +151,8 @@ export function VoiceAgent({ symbol, timeframe, bars, meta, indicators, actions 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 340, damping: 30 }}
-            className="w-[21.25rem] overflow-hidden surface-instrument border border-border bg-surface shadow-2xl"
+            // bg-bg, not bg-surface: that one is a 3% tint, and this panel floats over the chart.
+            className="w-[21.25rem] overflow-hidden surface-instrument border border-border bg-bg shadow-2xl"
           >
             {/* header */}
             <div className="flex items-center gap-2 border-b border-border bg-bg-soft px-3 py-2 t-label">
@@ -215,7 +216,7 @@ export function VoiceAgent({ symbol, timeframe, bars, meta, indicators, actions 
                 <div key={t.id} className={`flex ${t.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div
                     className={`max-w-[85%] rounded-[var(--r-instrument)] px-2.5 py-1.5 t-label ${
-                      t.role === "user" ? "bg-brand-ink/20 text-fg" : "bg-surface-2 text-fg-dim"
+                      t.role === "user" ? "bg-brand-ink/20 text-fg" : "bg-surface-2 text-fg"
                     }`}
                   >
                     {t.text || "…"}

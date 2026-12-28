@@ -1,6 +1,6 @@
-// The "brain" contract for the FREE voice engine (OpenRouter text model +
-// browser speech). Free models can't be trusted to do native tool-calling
-// reliably, so instead we ask for a strict JSON reply we fully control:
+// The "brain" contract for the FREE voice engine (a text model +
+// browser speech). Instead of native tool calls we ask for a strict JSON reply
+// we fully control:
 //   { "speech": "<what to say out loud>", "actions": [ { "tool", "args" } ] }
 // and parse it defensively. Persona tone is reused from personality.ts.
 

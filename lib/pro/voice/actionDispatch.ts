@@ -1,4 +1,4 @@
-// Shared action dispatcher for BOTH voice engines (free WebSpeech+OpenRouter and
+// Shared action dispatcher for BOTH voice engines (free WebSpeech + Claude and
 // paid OpenAI Realtime). Handles every workspace action except the paper-trade
 // ones, which need engine-local staging state and live in each engine.
 //
