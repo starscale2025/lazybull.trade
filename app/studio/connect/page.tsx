@@ -58,7 +58,8 @@ export default async function StudioConnectPage({ searchParams }: { searchParams
     <Shell eyebrow="LazyBull Studio" title="Connect this Mac?" accent={p.device ? `“${p.device}”` : "LazyBull Studio"}>
       <p className="mt-3 t-body-sm text-fg-dim">
         Studio will use <b className="text-fg">{who}</b> to sync the strategies you publish and to run the coding
-        copilot. Your code and backtests stay on your Mac unless you publish them.
+        copilot. What you ask it, with the strategy and results it is about, goes through our server to the AI. The rest
+        stays on your Mac unless you publish it.
       </p>
       <ul className="mt-5 space-y-2 t-body-sm text-fg-dim">
         <li>· Studio never sees your Google password.</li>

@@ -32,8 +32,7 @@ export const metadata: Metadata = {
 // name and address here. See docs/COMPLIANCE.md (d).
 //
 // TODO(founders): LazyBull Studio's lines (clauses 01, 04, 07 and 08) are new
-// with the Studio branch. Read them, and move the effective date to the day
-// they go online. When an account is deleted, its rows in studio_devices and
+// since 28 December 2026. Read them. When an account is deleted, its rows in studio_devices and
 // studio_strategies go with it, and `userId` is unset in studio_fields: that is
 // the link clause 08 promises to delete.
 
@@ -64,7 +63,7 @@ export default function PrivacyPage() {
           accent="exactly."
           lede="Eight categories, and we can name every field in them. If something is not on this page, we do not collect it."
         >
-          <p className="mt-6 text-[0.8125rem] text-fg-faint">Privacy policy · effective 10 September 2026</p>
+          <p className="mt-6 text-[0.8125rem] text-fg-faint">Privacy policy · effective 28 December 2026</p>
         </PageHeader>
         <div className="shell pb-24">
           <div className="measure-wide">
@@ -189,6 +188,13 @@ export default function PrivacyPage() {
                 time you pause, to suggest the next ones. All of it goes through our servers to{" "}
                 <strong className="text-fg">Anthropic</strong> or <strong className="text-fg">OpenAI</strong>, without your
                 name or email, and we keep neither the question nor the answer.
+              </p>
+              <p>
+                For accounts we have let in, <strong className="text-fg">Anthropic’s Claude</strong> answers in all three places:
+                the AI teacher, the co-pilot (instead of OpenRouter; your browser still turns speech into text as described
+                above) and Studio. Anthropic normally keeps what it is sent for up to 30 days. For each of these accounts we store the
+                email address, until when it has access, and how many questions it asked and what they cost each day. The daily
+                numbers go after 40 days.
               </p>
               <p>
                 If you would rather none of this leaves your machine: don’t press explain, don’t start the co-pilot, and stay

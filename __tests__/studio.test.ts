@@ -29,7 +29,7 @@ import {
 import { studioUser } from "@/lib/studio/account";
 import { StrategyInput, getStrategy, listStrategies, publishStrategy } from "@/lib/studio/strategies";
 import { STUDIO_SYSTEM_PROMPT, EDIT_SYSTEM_PROMPT, StudioAiBody, buildPrompt, mockReply } from "@/lib/studio/ai-policy";
-import { activeProvider, anthropicText, modelFor, openaiText, parseSse } from "@/lib/studio/ai";
+import { activeProvider, modelFor, openaiText, parseSse } from "@/lib/studio/ai";
 import { STUDIO_AI_LIMITS, studioPaywall } from "@/lib/studio/limits";
 import { consumeDaily, peekDaily, refundDaily } from "@/lib/billing/usage";
 
@@ -185,25 +185,6 @@ const collect = async (g: AsyncGenerator<string>) => {
 };
 
 describe("model gateway", () => {
-  it("parses an Anthropic stream to its text, skipping thinking and pings", async () => {
-    const sse = [
-      'event: message_start\ndata: {"type":"message_start","message":{"content":[]}}',
-      'event: content_block_start\ndata: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}',
-      'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}}',
-      'event: ping\ndata: {"type": "ping"}',
-      'event: content_block_delta\ndata: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Hello"}}',
-      'event: content_block_delta\ndata: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":", quant."}}',
-      'event: message_stop\ndata: {"type":"message_stop"}',
-      "",
-    ].join("\n\n");
-    expect(await collect(anthropicText(chunked(sse)))).toBe("Hello, quant.");
-  });
-
-  it("an Anthropic error event throws", async () => {
-    const sse = 'event: error\ndata: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}\n\n';
-    await expect(collect(anthropicText(chunked(sse)))).rejects.toThrow("Overloaded");
-  });
-
   it("parses an OpenAI stream to the same text", async () => {
     const sse = [
       'data: {"choices":[{"delta":{"role":"assistant"}}]}',
@@ -227,7 +208,8 @@ describe("model gateway", () => {
     expect(activeProvider(env({ OPENAI_API_KEY: "k", ANTHROPIC_API_KEY: "k" }))).toBe("anthropic");
     expect(activeProvider(env({ STUDIO_AI_PROVIDER: "openai", ANTHROPIC_API_KEY: "k" }))).toBe("mock");
     expect(modelFor("anthropic", "small", env({}))).toBe("claude-haiku-5-5");
-    expect(modelFor("anthropic", "large", env({ STUDIO_AI_MODEL_LARGE: "x" }))).toBe("x");
+    expect(modelFor("anthropic", "large", env({}))).toBe("claude-opus-5-6");
+    expect(modelFor("anthropic", "large", env({ AI_MODEL: "x" }))).toBe("x");
     expect(mockReply("complete")).toBe("");
     expect(mockReply("chat")).toMatch(/isn't switched on/);
   });
@@ -239,7 +221,7 @@ describe("the copilot's leash", () => {
       expect(p).toMatch(/do not recommend opening, closing or sizing any real position/i);
       expect(p).toMatch(/do not forecast prices or promise returns/i);
       expect(p).toMatch(/never invent/i);
-      expect(p).toMatch(/fills at the NEXT bar's open/);
+      expect(p).toMatch(/fills at the NEXT day's open/);
       expect(p).toMatch(/lookahead/i);
     }
   });

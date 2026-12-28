@@ -120,6 +120,8 @@ export default async function AdminPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 t-chrome text-fg-faint">
+              {/* A plain link: a full load runs the layout's gate and its audit line again. */}
+              <a href="/admin/access" className="surface-instrument border border-brand-ink/50 bg-surface px-2 py-1 text-fg hover:border-brand-ink">AI access →</a>
               <span className="surface-instrument border border-border bg-surface px-2 py-1">role <span className="text-bull">admin</span></span>
               <span className="surface-instrument border border-border bg-surface px-2 py-1">scope <span className="text-fg">global</span></span>
               {/* The chip that has to be true. It said "data · live" over

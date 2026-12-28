@@ -98,19 +98,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async session({ session, user }) {
-      // Surface the Mongo user id so client code can scope queries.
-      if (session.user && user) {
-        session.user.id = user.id;
-        // The plan rides on the session so every gated route (/api/explain,
-        // /api/workspaces) decides from the same answer /account shows,
-        // without a second subscriptions lookup of its own. getPlan never
-        // throws — a Mongo blip reads as "free", not as a 500 — and it is
-        // re-resolved on every session read, so a webhook that lands mid-
-        // session is honoured on the next request rather than the next
-        // sign-in. See next-auth.d.ts for the type.
-        session.user.plan = await getPlan(user.id, user.email);
-      }
-      return session;
+      if (!session.user || !user) return session;
+      // The plan rides on the session so every gated route (/api/explain,
+      // /api/workspaces) decides from the same answer /account shows,
+      // without a second subscriptions lookup of its own. getPlan never
+      // throws — a Mongo blip reads as "free", not as a 500 — and it is
+      // re-resolved on every session read, so a webhook that lands mid-
+      // session is honoured on the next request rather than the next
+      // sign-in. See next-auth.d.ts for the type.
+      const plan = await getPlan(user.id, user.email);
+      // Named one by one: this is what GET /api/auth/session answers, so a new
+      // column in the session row never shows up there by itself. `user.id`
+      // stays: `auth()` on the server scopes every private query by it.
+      return {
+        user: {
+          id: user.id,
+          name: session.user.name ?? null,
+          email: session.user.email ?? null,
+          image: session.user.image ?? null,
+          plan,
+        },
+        expires: session.expires,
+      };
     },
   },
   pages: {

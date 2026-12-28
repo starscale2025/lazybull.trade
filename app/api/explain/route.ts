@@ -35,10 +35,12 @@ import { BILLING_EVENTS, PLAN_LIMITS, type Plan } from "@/lib/billing/types";
 import { consumeDaily, type DailyResult } from "@/lib/billing/usage";
 import { logServerEvent } from "@/lib/db/events";
 import { clientIp, underLimit } from "@/lib/rate-limit";
+import { admit } from "@/lib/ai/access";
+import { askClaudeWhole, claudeReady, mostFor, type Ask } from "@/lib/ai/claude";
 
 export const dynamic = "force-dynamic";
 
-// Per-minute caps (per-IP + global) — each request can bill paid gpt-4o-mini.
+// Per-minute caps (per-IP + global) — each request can bill a paid model.
 // KV-backed when configured, per-instance in-memory otherwise; see
 // lib/rate-limit.ts for the degradation policy.
 const MAX_PER_IP = 10;
@@ -48,7 +50,7 @@ const MAX_GLOBAL = 60;
 const num = (n: number | null) =>
   typeof n === "number" && Number.isFinite(n) ? n.toFixed(0) : "unbounded";
 
-type Source = "openai" | "mock";
+type Source = "claude" | "openai" | "mock";
 
 /** The one response shape, mock or live: text + disclosure + today's tally. */
 async function served(source: Source, text: string, plan: Plan, userId: string | null, usage: DailyResult) {
@@ -111,13 +113,7 @@ export async function POST(req: Request) {
     return NextResponse.json(paywall("explain_cap", plan, usage.limit), { status: PAYWALL_STATUS });
   }
 
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) {
-    return served("mock", mockExplanation(body), plan, userId, usage);
-  }
-
-  try {
-    const user = `Explain this position:
+  const user = `Explain this position:
 Strategy: ${body.strategy}
 Underlying: ${body.underlying} (spot $${body.spot.toFixed(2)})
 Direction: ${body.bias}
@@ -127,6 +123,23 @@ Max loss: $${num(body.maxLoss)}
 Defined risk: ${body.defined}
 Breakevens: ${body.breakevens.map((b) => `$${b.toFixed(2)}`).join(", ") || "n/a"}`;
 
+  // Claude answers for people who are invited (lib/ai/access.ts). For everybody else
+  // the teacher goes on as before, so this door never says no because of the key.
+  if (claudeReady() && session?.user?.email) {
+    const ask: Ask = { system: TEACHER_SYSTEM_PROMPT, messages: [{ role: "user", content: user }], size: "large", maxTokens: 2_000, effort: "low" };
+    const pass = await admit(session.user, "question", mostFor(ask));
+    if (pass.ok) {
+      const text = await askClaudeWhole(ask, pass, AbortSignal.any([AbortSignal.timeout(30_000), req.signal])).catch(() => "");
+      if (text) return served("claude", text, plan, userId, usage);
+    }
+  }
+
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) {
+    return served("mock", mockExplanation(body), plan, userId, usage);
+  }
+
+  try {
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       signal: AbortSignal.timeout(20000), // a hung LLM call must never wedge the server

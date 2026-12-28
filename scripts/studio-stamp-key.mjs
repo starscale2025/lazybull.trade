@@ -9,6 +9,12 @@
 
 import { createPublicKey, generateKeyPairSync } from "node:crypto";
 
+// Only into a real terminal window. Anywhere else (a chat, a log, a file) the secret would be kept.
+if (!process.stdout.isTTY) {
+  console.error("Nothing was made. Run this in the Terminal app: here the secret would be written down.");
+  process.exit(1);
+}
+
 const { privateKey } = generateKeyPairSync("ed25519");
 const seed = privateKey.export({ format: "jwk" }).d;
 const pub = createPublicKey(privateKey).export({ format: "jwk" }).x;

@@ -2,7 +2,16 @@ import { NextResponse } from "next/server";
 import { clientIp, underLimit } from "@/lib/rate-limit";
 import { requireVoiceAuth } from "@/lib/voice-auth";
 import { SITE_URL } from "@/lib/site";
+import { auth } from "@/lib/auth";
+import { SAY, STATUS, admit } from "@/lib/ai/access";
+import { ClaudeError, askClaudeWhole, claudeModel, claudeReady, mostFor } from "@/lib/ai/claude";
+import { brainAsk } from "@/lib/pro/voice/brainAsk";
 
+// The co-pilot on /pro: two ways to an answer.
+//   • Claude, on the site's own key, for people an admin has let in
+//     (lib/ai/access.ts). They paste nothing.
+//   • OpenRouter's free models, where that key is set, for everybody else.
+//
 // Server-side proxy to OpenRouter for the FREE voice engine's "brain".
 // Keeps OPENROUTER_API_KEY off the client. Takes an OpenAI-style `messages`
 // array, asks a free model for our strict-JSON reply, returns the raw content
@@ -91,9 +100,9 @@ const MAX_GLOBAL = 120;
 
 export async function POST(req: Request) {
   const key = process.env.OPENROUTER_API_KEY;
-  if (!key) {
+  if (!key && !claudeReady()) {
     return NextResponse.json(
-      { error: "OPENROUTER_API_KEY is not set. Add it to .env.local to enable the free voice co-pilot." },
+      { error: "The co-pilot isn’t switched on yet." },
       { status: 500 },
     );
   }
@@ -137,6 +146,30 @@ export async function POST(req: Request) {
   // promise. Our own client already sends exactly these two fields
   // (lib/pro/voice/useFreeVoiceAgent.ts:259-266), so nothing is lost.
   const relay = (messages as { role: string; content: string }[]).map(({ role, content }) => ({ role, content }));
+
+  if (claudeReady()) {
+    const session = await auth().catch(() => null);
+    const door = session?.user?.email ? { ask: brainAsk(relay), user: session.user } : null;
+    if (door?.ask) {
+      const pass = await admit(door.user, "question", mostFor(door.ask));
+      if (pass.ok) {
+        try {
+          const content = await askClaudeWhole(door.ask, pass, AbortSignal.any([AbortSignal.timeout(40_000), req.signal]));
+          if (content) return NextResponse.json({ ok: true, content, model: claudeModel("large") });
+          return NextResponse.json({ error: "No answer came back. Try again in a moment." }, { status: 502 });
+        } catch (e) {
+          console.error("voice brain:", e instanceof Error ? e.message : "error");
+          const refused = e instanceof ClaudeError && e.why === "refused";
+          return NextResponse.json({ error: refused ? "It won’t answer that one. Ask it in another way." : "The co-pilot couldn’t answer just now. Try again in a moment." }, { status: 502 });
+        }
+      }
+      if (!key) return NextResponse.json({ error: SAY[pass.why] }, { status: STATUS[pass.why] });
+    } else if (!key) {
+      return door
+        ? NextResponse.json({ error: "This page is older than the site. Reload it." }, { status: 400 })
+        : NextResponse.json({ error: SAY.signed_out }, { status: 401 });
+    }
+  }
 
   // Operator switch — also the privacy lever. Free variants are the reason R-10
   // exists; pinning OPENROUTER_MODEL to a PAID model (no `:free` suffix), or to

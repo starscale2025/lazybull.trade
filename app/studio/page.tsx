@@ -169,10 +169,11 @@ export default function StudioPage() {
                 </div>
               ))}
               <div className="border-t border-border pt-5">
-                <dt className="deck-h3">The AI is not ours.</dt>
+                <dt className="deck-h3">The AI is by invitation.</dt>
                 <dd className="mt-2 max-w-[38rem] text-[0.9375rem] leading-relaxed text-fg-dim">
-                  You connect your own key: from xAI, which bills you itself, or from Groq, which has a free plan. It is kept in your
-                  Mac&rsquo;s Keychain, and what you type goes to them, not to us. Without a key everything else still works.
+                  If we have let your account in, sign in and it works: Claude answers, through our server. Or connect your own
+                  key, from xAI, which bills you itself, or from Groq, which has a free plan. It is kept in your Mac&rsquo;s
+                  Keychain, and what you type goes to them, not to us. Without either, everything else still works.
                 </dd>
               </div>
             </dl>

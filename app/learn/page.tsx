@@ -617,8 +617,8 @@ export default function LearnPage() {
         <ChapterBody>
           Every bot ships with a “Teacher” callout that explains its verdict at
           age-12 level. Hover any Greek on the trade page and you get a one-line explainer.
-          The AI Teacher endpoint uses GPT-4o-mini when <Code>OPENAI_API_KEY</Code> is set;
-          falls back to a hand-written mock if not.
+          The AI Teacher is answered by a model on our server;
+          when none is available, by a hand-written explanation.
         </ChapterBody>
 
         <div className="mt-10 grid grid-cols-1 gap-3 md:grid-cols-2">

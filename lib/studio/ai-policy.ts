@@ -13,36 +13,54 @@ export const STUDIO_DISCLOSURE = "AI-generated code and explanations · educatio
 
 export const MAX_STUDIO_AI_BODY_BYTES = 200_000;
 
-/** What the engine actually offers. Kept in step with the Studio repo's engine/lazybull/core.py. */
-const ENGINE_API = `
-The LazyBull engine (Python, standard library only; no pandas or numpy):
+/** The strategy language, word for word as the app itself tells it to a model (LANGUAGE in its src/ai/prompt.ts). */
+export const ENGINE_API = `
+The LazyBull engine: Python 3 and its standard library. No pandas, no numpy, no files, no network.
 
 from lazybull import Strategy, ta
 
-class MyStrategy(Strategy):
-    fast, slow = 12, 48          # numeric class attributes are the strategy's SETTINGS; Sweep varies them
-    def on_start(self):          # once, before the first bar
-        self.universe("SYNTH", bars="1d")
-        self.fast_ma = ta.sma(self.fast)   # indicators assigned to self update automatically every bar
-    def on_bar(self, bar):       # once per bar, after indicators update
-        ...
-    def on_finish(self):         # optional, after the last bar
-        ...
+class BuyTheDip(Strategy):
+    """Buys a sharp fall and sells after a few days."""
+    dip, days = 3, 10                # numbers on the class are its SETTINGS: people drag them, and the app sweeps them
 
-Indicators (ta.*): sma(n), ema(n), rsi(n) (Wilder, 0..100), stdev(n), highest(n), lowest(n).
-Each has .value (None while warming up), .prev (previous bar's value), .ready, and
-.crossed_above(other) / .crossed_below(other), where other is an indicator or a number.
-Indicators compare directly with numbers and with each other (self.rsi < 30, bar.close > self.trend_ma).
-highest/lowest include the current bar; use .prev for "before today" to avoid peeking.
+    def on_start(self):              # once, before the first day
+        self.yesterday = None
+        self.average = ta.sma(200)   # an indicator kept on self is updated by itself, once a day
 
-bar: open, high, low, close, volume, date, symbol, index.
-Orders: self.target_percent(pct) or self.target_percent(symbol, pct) with pct from -1.0 to 1.0
-of equity; self.flatten(). State: self.position (shares), self.invested, self.cash, self.equity.
-self.log(...) prints to the run console.
+    def on_bar(self, bar):           # once a day, after its close
+        fell = self.yesterday and 100 * (1 - bar.close / self.yesterday)
+        if not self.invested and fell and fell >= self.dip and bar.close > self.average:
+            self.target_percent(1.0)
+        elif self.held >= self.days:
+            self.flatten()
+        self.yesterday = bar.close
 
-Rules the engine enforces: an order placed in on_bar fills at the NEXT bar's open, never at the
-close the strategy just saw. Every fill pays 3 bps fees plus 2 bps slippage. An order on the last
-bar has no next bar and is dropped.`;
+One bar is one day. A strategy trades one market, the one picked in the app, so the code never names a market.
+
+bar: open, high, low, close, volume, symbol, date ("2024-05-31"), index (0 on the first day).
+The date is text. For weekdays and months: from datetime import date, then date.fromisoformat(bar.date).weekday() is 0 on a
+Monday. To hold from Monday's open on, order on Friday; on a day off there is no bar.
+Indicators, made in on_start: ta.sma(n), ta.ema(n), ta.rsi(n) from 0 to 100, ta.stdev(n), ta.highest(n), ta.lowest(n),
+ta.vol(n) (how much the price swings, in percent a year; a calm index fund is near 20). All but vol take source="open",
+"high", "low", "close" or "volume". Each has .value (None until it has seen enough days), .prev (the day before's value),
+.ready, .crossed_above(x) and .crossed_below(x), where x is an indicator or a number.
+They compare directly, and a comparison is False while a side is warming up: self.rsi < 30, bar.close > self.average.
+They don't add or multiply. For arithmetic use .value, and only once .ready is True.
+highest and lowest count today in. For a new high, compare with .prev, after checking that it isn't None.
+Orders: self.target_percent(x) holds the share x of the account, from -1.0 (all of it short) to 1.0 (all of it in).
+self.flatten() closes the position.
+The open trade: self.invested, self.position (shares), self.gain (percent it is up; -8 is 8% down), self.drop (percent the
+price is off its best close since the entry), self.held (days in it), self.rest (days since the last trade ended; endless
+before the first). Also self.equity and self.cash. These are read, never set.
+Anything else, such as earlier closes or a streak of red days, is kept on self: set it up in on_start, update it in on_bar.
+A Monte Carlo rule doesn't buy at random. It deals the moves of the last weeks out again into many pretend futures, with
+self.dice.choices(moves, k=10), and acts on how many of them end higher. Make self.dice = random.Random(7) in on_start: the
+fixed 7 makes every test repeatable. Roll at most about 300 times a day, such as 30 futures of 10 days: the app puts a
+strategy through thousands of tests, and one that needs more than 5 seconds is stopped.
+self.log(...) prints a line for the user.
+
+An order placed in on_bar fills at the NEXT day's open, never at the close the strategy has just seen. Every fill costs
+3 bps in fees and 2 bps in slippage. An order on the last day has no next day and is dropped.`;
 
 const RULES = `
 Hard rules:
@@ -86,11 +104,14 @@ const Context = z.strictObject({
   error: z.string().max(6_000).optional(),
   /** The latest sweep's plateau / spike summary. */
   sweep: z.string().max(3_000).optional(),
+  /** The market picked in the app, and the lines selected in the editor. */
+  market: z.string().max(200).optional(),
+  lines: z.strictObject({ from: z.number().int().min(1), to: z.number().int().min(1) }).optional(),
 });
 
 const Turn = z.strictObject({
   role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(16_000),
+  content: z.string().min(1).max(24_000),
 });
 
 export const StudioAiBody = z.discriminatedUnion("mode", [
@@ -101,7 +122,7 @@ export const StudioAiBody = z.discriminatedUnion("mode", [
   }),
   z.strictObject({
     mode: z.literal("edit"),
-    instruction: z.string().min(1).max(2_000),
+    instruction: z.string().min(1).max(8_000),
     selection: z.strictObject({ startLine: z.number().int().min(1), endLine: z.number().int().min(1) }).optional(),
     context: Context,
   }),
@@ -124,6 +145,8 @@ export type Prompt = {
 
 function contextBlock(c: z.infer<typeof Context>): string {
   const parts = [`File ${c.file}:\n\`\`\`python\n${c.code}\n\`\`\``];
+  if (c.market) parts.push(`The market picked in the app: ${c.market}`);
+  if (c.lines) parts.push(`Selected in the editor: lines ${c.lines.from} to ${c.lines.to}.`);
   if (c.run) parts.push(`Latest run:\n${c.run}`);
   if (c.error) parts.push(`Latest error:\n${c.error}`);
   if (c.sweep) parts.push(`Latest sweep:\n${c.sweep}`);

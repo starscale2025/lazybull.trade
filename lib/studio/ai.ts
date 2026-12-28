@@ -1,16 +1,14 @@
-// The Studio model gateway. The app never holds a model key: it talks to
-// /api/studio/ai with its device token, and this file talks to whichever
-// provider the server is configured for. Switching providers is an env change,
-// not an app release (the deck's "our own gateway" promise).
+// Which AI answers LazyBull Studio. The app never holds a key: it talks to
+// /api/studio/ai with its device token, and the server decides who answers.
+// Switching is an env change, not an app release.
 //
-//   STUDIO_AI_PROVIDER   anthropic | openai | mock   (default: the first one with a key, else mock)
-//   ANTHROPIC_API_KEY    + optional ANTHROPIC_BASE_URL
-//   OPENAI_API_KEY       + optional OPENAI_BASE_URL  (the key /api/explain already uses)
-//   STUDIO_AI_MODEL_LARGE / STUDIO_AI_MODEL_SMALL     override the defaults below
+//   ANTHROPIC_API_KEY    Claude, for invited people (lib/ai/access.ts, lib/ai/claude.ts)
+//   OPENAI_API_KEY       + optional OPENAI_BASE_URL, only where there is no Anthropic key
+//   STUDIO_AI_PROVIDER   anthropic | openai | mock   to choose by hand
 //
-// Both adapters use plain fetch + server-sent events, so no SDK joins the
-// bundle, and both yield the same thing: text deltas, in order.
+// The OpenAI adapter below uses plain fetch + server-sent events.
 
+import { claudeModel, claudeReady } from "@/lib/ai/claude";
 import type { Prompt } from "./ai-policy";
 
 export type Provider = "anthropic" | "openai" | "mock";
@@ -18,23 +16,17 @@ export type Provider = "anthropic" | "openai" | "mock";
 export function activeProvider(env: NodeJS.ProcessEnv = process.env): Provider {
   const pick = env.STUDIO_AI_PROVIDER;
   if (pick === "mock") return "mock";
-  if (pick === "anthropic") return env.ANTHROPIC_API_KEY ? "anthropic" : "mock";
+  if (pick === "anthropic") return claudeReady(env) ? "anthropic" : "mock";
   if (pick === "openai") return env.OPENAI_API_KEY ? "openai" : "mock";
-  if (env.ANTHROPIC_API_KEY) return "anthropic";
+  if (claudeReady(env)) return "anthropic";
   if (env.OPENAI_API_KEY) return "openai";
   return "mock";
 }
 
-const DEFAULT_MODELS: Record<Exclude<Provider, "mock">, Record<Prompt["size"], string>> = {
-  // Sonnet for answers and edits; Haiku for ghost text, where latency is the product.
-  anthropic: { large: "claude-sonnet-5-5", small: "claude-haiku-5-5" },
-  // What /api/explain already runs on, so an OpenAI-only deploy needs nothing new.
-  openai: { large: "gpt-4o-mini", small: "gpt-4o-mini" },
-};
-
 export function modelFor(provider: Exclude<Provider, "mock">, size: Prompt["size"], env: NodeJS.ProcessEnv = process.env) {
-  const override = size === "large" ? env.STUDIO_AI_MODEL_LARGE : env.STUDIO_AI_MODEL_SMALL;
-  return override || DEFAULT_MODELS[provider][size];
+  if (provider === "anthropic") return claudeModel(size, env);
+  // What /api/explain already runs on, so an OpenAI-only deploy needs nothing new.
+  return (size === "large" ? env.STUDIO_AI_MODEL_LARGE : env.STUDIO_AI_MODEL_SMALL) || "gpt-4o-mini";
 }
 
 export class UpstreamError extends Error {
@@ -79,21 +71,6 @@ export async function* parseSse(body: ReadableStream<Uint8Array>): AsyncGenerato
   }
 }
 
-/** Text deltas from an Anthropic Messages stream. Thinking and other block types are skipped. */
-export async function* anthropicText(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-  for await (const { data } of parseSse(body)) {
-    let msg: { type?: string; delta?: { type?: string; text?: string }; error?: { message?: string } };
-    try {
-      msg = JSON.parse(data);
-    } catch {
-      continue;
-    }
-    if (msg.type === "content_block_delta" && msg.delta?.type === "text_delta" && msg.delta.text) yield msg.delta.text;
-    else if (msg.type === "error") throw new UpstreamError(msg.error?.message ?? "upstream error");
-    else if (msg.type === "message_stop") return;
-  }
-}
-
 /** Text deltas from an OpenAI Chat Completions stream. */
 export async function* openaiText(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   for await (const { data } of parseSse(body)) {
@@ -110,31 +87,15 @@ export async function* openaiText(body: ReadableStream<Uint8Array>): AsyncGenera
   }
 }
 
+/** The OpenAI way. Claude is asked through askClaude(), with a pass. */
 export async function* streamModel(
   p: Prompt,
   signal: AbortSignal,
   env: NodeJS.ProcessEnv = process.env,
 ): AsyncGenerator<string> {
   const provider = activeProvider(env);
-  if (provider === "mock") throw new UpstreamError("no provider configured");
+  if (provider !== "openai") throw new UpstreamError("no provider configured");
   const model = modelFor(provider, p.size, env);
-
-  if (provider === "anthropic") {
-    const base = env.ANTHROPIC_BASE_URL || "https://api.anthropic.com";
-    const r = await fetch(`${base}/v1/messages`, {
-      method: "POST",
-      signal,
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": env.ANTHROPIC_API_KEY!,
-        "anthropic-version": "2026-10-21",
-      },
-      body: JSON.stringify({ model, max_tokens: p.maxTokens, system: p.system, messages: p.messages, stream: true }),
-    });
-    if (!r.ok || !r.body) throw new UpstreamError(`anthropic ${r.status}`, r.status);
-    yield* anthropicText(r.body);
-    return;
-  }
 
   const base = env.OPENAI_BASE_URL || "https://api.openai.com";
   const r = await fetch(`${base}/v1/chat/completions`, {
