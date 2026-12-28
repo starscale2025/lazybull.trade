@@ -82,7 +82,10 @@ function withoutOAuthTokens(adapter: Adapter): Adapter {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: withoutOAuthTokens(
-    MongoDBAdapter(mongo(), {
+    // The function itself, not `mongo()`: the adapter then asks for the client on
+    // every query, so a first connection that failed is dialled again on the
+    // next request.
+    MongoDBAdapter(mongo, {
       databaseName: process.env.MONGODB_DB || "lazybull",
     }),
   ),
