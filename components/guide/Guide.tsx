@@ -54,9 +54,8 @@ export function Guide() {
 
   if (away) return null;
   return (
-    // At the bottom of the corner, but above the microphone of /pro.
-    <DockSlot order={path === "/pro" ? 20 : 40} stays>
-      {shown && <GuidePanel path={path} short={path === "/pro"} go={go} close={() => show(false)} />}
+    <DockSlot order={40} stays>
+      {shown && <GuidePanel path={path} go={go} close={() => show(false)} />}
       {/* On /pro the co-pilot's microphone has the corner; its window leads here, and so does ⌘K. */}
       {!shown && path !== "/pro" && (
         <button ref={button} type="button" onClick={() => show(true)} aria-label="Open the guide" className={`deck deck-opaque ${css.launch}`}>

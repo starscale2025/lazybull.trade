@@ -162,7 +162,7 @@ export const TOUR: readonly Stop[] = [
   { href: "/practice", title: "Then you prove it", at: "problems", say: "48 problems. Write the answer in code, run it, submit it. It is graded on cases you haven’t seen." },
   { href: "/trade", title: "Now a view of your own", at: "thesis", say: "Drag the green band to where you think the stock ends up. Below it are three ways to trade that view, with the most you could lose first." },
   { href: "/trade/chain", title: "The same thing, by hand", say: "Every option of the stock as a heatmap. Drag across strikes and a spread builds itself." },
-  { href: "/pro", title: "A full chart", say: "Indicators, drawings, alerts and replay. The microphone at the bottom right is the co-pilot: ask it to work the chart for you." },
+  { href: "/pro", title: "A full chart", say: "Indicators, drawings, alerts and replay. The co-pilot can work the chart for you: it’s the microphone in this corner once you close the guide." },
   { href: "/quant", title: "Bots that disagree", say: "Put a few teaching bots on one price history and press Run all. Where they disagree is the lesson." },
   { href: "/portfolio", title: "Where it all ends up", say: "Every paper trade from every page lands in this one account. No real dollar is ever in it." },
   { href: "/studio", title: "Then test your own idea", at: "get", say: "The Mac app turns a sentence into a strategy, tests it on past prices, and shows how much was luck. That’s the whole site." },

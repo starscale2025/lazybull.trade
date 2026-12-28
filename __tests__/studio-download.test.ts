@@ -9,6 +9,7 @@ import { SITE_DIRECTORY } from "@/lib/directory";
 import { PUBLIC_ROUTES } from "@/lib/site";
 import { DEAL, ending, flips, Plume } from "@/lib/studio/coins";
 import { release } from "@/lib/studio/release";
+import nextConfig from "@/next.config";
 
 const shelf = join(process.cwd(), "public", "studio");
 
@@ -25,6 +26,17 @@ describe("the release", () => {
     expect(release.href).toBe(`/studio/${release.file}`);
     expect(release.size).toMatch(/^\d+\.\d MB$/);
     expect(release.needs).toBe(`Mac with an Apple chip, macOS ${release.macos} or later`);
+  });
+});
+
+describe("a link to an older release", () => {
+  it("leads to the one that is there, which itself is left alone", async () => {
+    const [rule] = await nextConfig.redirects!();
+    const leads = (path: string) => new RegExp(`^${rule.source.replace(":file", "")}$`).test(path);
+    expect(rule.destination).toBe(release.href);
+    expect(leads("/studio/LazyBull-Studio-0.2.0.dmg")).toBe(true);
+    expect(leads("/studio/LazyBull-Studio-0.3.0-beta.dmg")).toBe(true);
+    for (const same of [release.href, "/studio", "/studio/connect", "/studio/other.dmg", "/studio/a/LazyBull-Studio-0.2.0.dmg"]) expect(leads(same), same).toBe(false);
   });
 });
 

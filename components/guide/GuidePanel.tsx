@@ -17,7 +17,7 @@ const KEPT = "lb-guide-talk", ALOUD = "lb-guide-aloud";
 const VOICE = PERSONAS["calm-mentor"];
 const wide = () => window.matchMedia("(min-width: 640px) and (pointer: fine)").matches;
 
-export default function GuidePanel({ path, short, go, close }: { path: string; /** leaves room for a button under it */ short: boolean; go: (href: string) => void; close: () => void }) {
+export default function GuidePanel({ path, go, close }: { path: string; go: (href: string) => void; close: () => void }) {
   const { status } = useSession();
   const [talk, setTalk] = useState<Line[]>([]);
   const [stop, setStop] = useState(-1); // where the tour stands, -1 when nobody is on it
@@ -137,6 +137,9 @@ export default function GuidePanel({ path, short, go, close }: { path: string; /
     if (aloud) say(`${s.title}. ${s.say}`);
   }, [aloud, go, path, say]);
   const at = TOUR[stop], arrived = at && path === at.href;
+  // "Go back" is for somebody who wandered off a stop, not for one whose page is still on its way.
+  const [reached, setReached] = useState(-1);
+  useEffect(() => { if (arrived) setReached(stop); }, [arrived, stop]);
   useEffect(() => {
     if (!arrived || !at.at) return;
     let el: HTMLElement | null = null;
@@ -152,7 +155,7 @@ export default function GuidePanel({ path, short, go, close }: { path: string; /
 
   const last = talk.at(-1), asks = place.asks;
   return (
-    <section role="dialog" aria-label="Guide" className={`deck deck-opaque ${css.panel} ${short ? css.short : ""}`} data-lenis-prevent
+    <section role="dialog" aria-label="Guide" className={`deck deck-opaque ${css.panel}`} data-lenis-prevent
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }}>
       <header className={css.head}>
         <BullMark className={`${css.mark} ${busy ? css.thinking : ""}`} strokeWidth={2.4} />
@@ -169,14 +172,14 @@ export default function GuidePanel({ path, short, go, close }: { path: string; /
 
       <div ref={list} className={css.body} role="log" aria-live="polite" aria-busy={busy}>
         {at ? (
-          <div key={stop} className={css.stop}>
+          <div>
             <p className={css.count}>Stop {stop + 1} of {TOUR.length} · {placeAt(at.href).name}</p>
             <h3 className={css.big}>{at.title}</h3>
             <p className={css.lead}>{at.say}</p>
-            {!arrived && <button type="button" className={css.quiet} onClick={() => go(at.href)}>Go back to {placeAt(at.href).name}</button>}
+            {!arrived && reached === stop && <button type="button" className={css.quiet} onClick={() => go(at.href)}>Go back to {placeAt(at.href).name}</button>}
           </div>
         ) : talk.length === 0 ? (
-          <div className={css.stop}>
+          <div>
             <h3 className={css.big}>{place.name}</h3>
             <p className={css.lead}>{place.what}</p>
             <h4 className={css.small}>Do this first</h4>
@@ -201,7 +204,7 @@ export default function GuidePanel({ path, short, go, close }: { path: string; /
         <div className={css.nav}>
           <button type="button" className="deck-btn deck-btn-sm" disabled={stop === 0} onClick={() => visit(stop - 1)}>Back</button>
           <span className={css.dots} aria-hidden>{TOUR.map((_, i) => <i key={i} data-on={i <= stop || undefined} />)}</span>
-          <button type="button" className="deck-btn deck-btn-primary deck-btn-sm" onClick={() => visit(stop + 1)}>{stop === TOUR.length - 1 ? "Finish" : "Next"}</button>
+          <button type="button" className={`deck-btn deck-btn-primary deck-btn-sm ${css.next}`} onClick={() => visit(stop + 1)}>{stop === TOUR.length - 1 ? "Finish" : "Next"}</button>
         </div>
       ) : (
         <div className={css.chips}>

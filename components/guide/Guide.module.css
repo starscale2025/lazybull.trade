@@ -50,8 +50,6 @@
 .route li:last-child span { display: none; }
 
 .body { flex: 1; mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent); padding-bottom: 1.75rem !important; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.9375rem; line-height: 1.5; }
-.stop { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .big { font-family: var(--font-display), Georgia, serif; font-size: 1.625rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 .lead { margin-top: 0.5rem; color: var(--fg-dim); }
 .count { margin-bottom: 0.5rem; font-size: 0.8125rem; color: var(--brand-ink); }
@@ -78,8 +76,10 @@
 .chips .tour { border-color: var(--brand); background: var(--brand); color: var(--deck-on-green, #04140b); font-weight: 600; }
 .chips .tour:hover { color: var(--deck-on-green, #04140b); background: var(--brand-hi); }
 .nav { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.25rem 1rem 0.875rem; }
-.dots { display: flex; gap: 0.25rem; }
-.dots i { width: 0.875rem; height: 3px; border-radius: 2px; background: var(--deck-rule); }
+/* One size for Next and Finish, and no lift: the button stays under the pointer all the way round. */
+.nav .next { flex: none; width: 5.75rem; transform: none; }
+.dots { flex: 0 1 auto; min-width: 0; display: flex; gap: 0.25rem; }
+.dots i { flex: 0 1 0.875rem; min-width: 0.25rem; height: 3px; border-radius: 2px; background: var(--deck-rule); }
 .dots i[data-on] { background: var(--brand); }
 
 .form { flex: none; display: flex; align-items: center; gap: 0.25rem; margin: 0 0.75rem; padding: 0.25rem 0.25rem 0.25rem 0.875rem; border: 1px solid var(--deck-rule); border-radius: 14px; background: var(--deck-sunk); }
@@ -101,8 +101,6 @@
   .launch { width: 2.875rem; height: 2.875rem; padding: 0; justify-content: center; }
   .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* the microphone of /pro stays under it */
-.short { height: min(39rem, calc(100dvh - 9.5rem)); }
 @media (max-height: 560px) { .route { display: none; } }
-@media (prefers-reduced-motion: reduce) { .panel, .stop, .caret, .thinking polyline { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .panel, .caret, .thinking polyline { animation: none; } }
 @media print { .launch, .panel { display: none; } }

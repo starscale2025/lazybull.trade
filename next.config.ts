@@ -129,7 +129,18 @@ const cacheControl = (source: string, value: string, has?: { type: "query"; key:
 // itself within the hour rather than never.
 const REBAKEABLE = "public, max-age=3600, must-revalidate";
 
+// A tab opened before a release still links to the disk image that was replaced.
+// Every other version's name leads to the one that is there now.
+const release: { file: string } = JSON.parse(readFileSync(join(process.cwd(), "lib", "studio", "release.json"), "utf8"));
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{
+      source: `/studio/:file((?!${release.file.replace(/\./g, "\\.")}$)LazyBull-Studio-[^/]+\\.dmg)`,
+      destination: `/studio/${release.file}`,
+      permanent: false,
+    }];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders("DENY") },

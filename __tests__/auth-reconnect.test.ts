@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import type { Adapter } from "next-auth/adapters";
 
-const seen = vi.hoisted(() => ({ adapter: null as Adapter | null, dials: 0 }));
+const seen = vi.hoisted(() => ({ adapter: null as Adapter | null, dials: 0, away: 1 }));
 
 vi.mock("next-auth", () => ({
   default: (config: { adapter: Adapter }) => {
@@ -18,7 +18,7 @@ vi.mock("mongodb", async (original) => {
   class MongoClient {
     async connect() {
       seen.dials += 1;
-      if (seen.dials === 1) throw new Error("the database is away");
+      if (seen.dials <= seen.away) throw new Error("the database is away");
       return this;
     }
     db() {
@@ -39,9 +39,16 @@ afterAll(() => {
   globalThis._lbMongo = undefined;
 });
 
-it("looks a login up again after the first connection failed", async () => {
+it("a login survives one failed connection: it dials again at once", async () => {
   await import("../lib/auth");
-  await expect(seen.adapter!.getSessionAndUser!("a-login")).rejects.toThrow("away");
   await expect(seen.adapter!.getSessionAndUser!("a-login")).resolves.toBeNull();
   expect(seen.dials).toBe(2);
+});
+
+it("after two failures it gives up, and the next request dials again", async () => {
+  globalThis._lbMongo = undefined;
+  Object.assign(seen, { dials: 0, away: 2 });
+  await expect(seen.adapter!.getSessionAndUser!("a-login")).rejects.toThrow("away");
+  await expect(seen.adapter!.getSessionAndUser!("a-login")).resolves.toBeNull();
+  expect(seen.dials).toBe(3);
 });

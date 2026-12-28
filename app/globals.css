@@ -4031,6 +4031,20 @@ html[data-motion="paused"] .deck-neon-bloom::before { animation: none; }
   --viz-ref: #8A8A80;
 }
 
+/* THE DOCK HOLDS STILL while pages change under it (app/template.tsx). It gets its
+   own layer in the route transition, on top and without a fade; otherwise the
+   guide's window fades out and in with the page and looks as if it reloads. */
+.dock-host { view-transition-name: lb-dock; }
+::view-transition-group(lb-dock) { animation: none; z-index: 10; }
+::view-transition-old(lb-dock) { display: none; }
+::view-transition-new(lb-dock) { animation: none; opacity: 1; mix-blend-mode: normal; }
+/* The veil and the loading rail stay behind the guide's window too. */
+html[data-guide="open"] :is(.route-veil, .route-loading) { z-index: calc(var(--z-dock) - 1); }
+/* Some pages have a scroll bar and some don't. Measured from the window's edge
+   (100vw counts the bar), the guide stands in the same place on both. */
+@media (min-width: 640px) and (pointer: fine) {
+  html[data-guide="open"] .dock-host { right: calc(1.5rem + 100% - 100vw) !important; }
+}
 /* While the guide's window is open, the page's own floating helpers step aside (components/Dock.tsx). */
 html[data-guide="open"] .dock-yields { display: none; }
 /* On a phone the window is as wide as the screen, so the dial in the other corner does too. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BullMark } from "@/components/BullMark";
@@ -15,10 +15,22 @@ export default function SignInPage() {
   );
 }
 
+/** Why Auth.js sent somebody back here, in words. Anything it adds later reads as the last line. */
+const WHY: Record<string, string> = {
+  AccessDenied: "Google didn’t let the sign-in through. Try again, or pick another account.",
+  OAuthAccountNotLinked: "That email already signs in another way. Use the way you used first.",
+  OAuthCallbackError: "The sign-in was cancelled or took too long. Try again.",
+};
+const OURS = "That didn’t work, and it’s on our side, not yours. Wait a few seconds and press the button again.";
+
 function SignInPanel() {
   const params = useSearchParams();
   const callbackUrl = params.get("callbackUrl") || "/quant";
   const error = params.get("error");
+
+  // Coming back from Google needs the database. Opening the connection now means
+  // it is ready by then, also on a server that has only just started.
+  useEffect(() => { fetch("/api/health").catch(() => { /* sign-in tries for itself */ }); }, []);
 
   return (
     <main className="page-aura grid min-h-screen place-items-center overflow-x-clip bg-bg px-5 text-fg">
@@ -42,8 +54,8 @@ function SignInPanel() {
           </p>
 
           {error && (
-            <div className="mt-6 rounded-[14px] bg-fg/5 px-4 py-3 text-[0.875rem] leading-snug text-fg">
-              {decodeURIComponent(error)}
+            <div role="alert" className="mt-6 rounded-[14px] bg-fg/5 px-4 py-3 text-[0.875rem] leading-snug text-fg">
+              {Object.hasOwn(WHY, error) ? WHY[error] : OURS}
             </div>
           )}
 

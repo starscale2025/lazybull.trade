@@ -82,10 +82,11 @@ function withoutOAuthTokens(adapter: Adapter): Adapter {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: withoutOAuthTokens(
-    // The function itself, not `mongo()`: the adapter then asks for the client on
-    // every query, so a first connection that failed is dialled again on the
-    // next request.
-    MongoDBAdapter(mongo, {
+    // A function, not `mongo()`: the adapter then asks for the client on every
+    // query. And it dials a second time at once when the first dial fails: the
+    // way back from Google works only once, so there is no next request to
+    // leave it to.
+    MongoDBAdapter(() => mongo().catch(() => mongo()), {
       databaseName: process.env.MONGODB_DB || "lazybull",
     }),
   ),
@@ -127,6 +128,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   pages: {
     signIn: "/auth/signin",
+    error: "/auth/signin", // ?error=…, said in words there
   },
   // Server-side facts go straight into the events stream — a client tracker
   // can be blocked or closed mid-flow; this can't.
